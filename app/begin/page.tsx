@@ -12,7 +12,26 @@ import VoiceRecorder from '@/components/VoiceRecorder';
 import VoicePlayback from '@/components/VoicePlayback';
 import SaveCeremony from '@/components/SaveCeremony';
 
-type Step = 'region' | 'who' | 'basics' | 'story' | 'gen' | 'chapter';
+// The structured onboarding: named stages the user moves through, with a clear
+// progress indicator (#15). 'gen' is a transient loading state, not a stage.
+const STEPS = [
+  { id: 'family', title: 'Family & Relationships', short: 'Family' },
+  { id: 'basics', title: 'Basic Information', short: 'Basics' },
+  { id: 'story', title: 'Life Story', short: 'Story' },
+  { id: 'quick', title: 'Questionnaire & Memories', short: 'Memories' },
+  { id: 'photos', title: 'Photos', short: 'Photos' },
+  { id: 'videos', title: 'Videos', short: 'Videos' },
+  { id: 'audio', title: 'Audio Recordings', short: 'Audio' },
+  { id: 'letters', title: 'Letters & Messages', short: 'Letters' },
+  { id: 'documents', title: 'Documents (optional)', short: 'Docs' },
+  { id: 'social', title: 'Social Media', short: 'Social' },
+  { id: 'tree', title: 'Family Tree', short: 'Tree' },
+  { id: 'timeline', title: 'Timeline & Major Life Events', short: 'Timeline' },
+  { id: 'review', title: 'Review & Publish', short: 'Review' },
+] as const;
+type StepId = (typeof STEPS)[number]['id'];
+type Step = StepId | 'gen';
+const STEP_IDS = STEPS.map((s) => s.id) as StepId[];
 
 const WHO_OPTIONS = [
   { v: 'myself', icon: 'ti-user', t: 'Myself', s: 'Record my own story for my family' },
@@ -66,13 +85,118 @@ const DEMO = {
   q4: 'That she carried a great deal quietly and never let it show. She wanted everyone else to be okay first.',
 };
 
-function PROG({ active }: { active: number }) {
-  // active: 1-based index of the current step among the 5 dots.
+/** Labeled progress rail so users always know where they are and what's next. */
+function Stepper({ current, onJump }: { current: StepId; onJump: (id: StepId) => void }) {
+  const idx = STEP_IDS.indexOf(current);
   return (
-    <div className="prog">
-      {[1, 2, 3, 4, 5].map((n) => (
-        <div key={n} className={`pd${n < active ? ' done' : n === active ? ' act' : ''}`} />
-      ))}
+    <div style={{ background: 'var(--w)', borderBottom: '1px solid var(--paper3)', padding: '12px 16px' }}>
+      <div style={{ maxWidth: 620, margin: '0 auto' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
+          <div className="fey" style={{ margin: 0 }}>
+            STEP {idx + 1} OF {STEPS.length}
+          </div>
+          <div style={{ fontSize: 12, color: 'var(--ink3)' }}>{STEPS[idx].title}</div>
+        </div>
+        {/* progress bar */}
+        <div style={{ height: 4, background: 'var(--paper3)', borderRadius: 2, overflow: 'hidden' }}>
+          <div style={{ width: `${((idx + 1) / STEPS.length) * 100}%`, height: '100%', background: 'var(--g)', transition: 'width .3s' }} />
+        </div>
+        {/* clickable stage chips (jump back to any completed/visited stage) */}
+        <div style={{ display: 'flex', gap: 6, overflowX: 'auto', marginTop: 10, paddingBottom: 2 }}>
+          {STEPS.map((s, i) => {
+            const done = i < idx;
+            const active = i === idx;
+            return (
+              <button
+                key={s.id}
+                onClick={() => onJump(s.id)}
+                title={s.title}
+                style={{
+                  flexShrink: 0, fontSize: 11, padding: '4px 10px', borderRadius: 20, cursor: 'pointer',
+                  fontFamily: 'inherit', whiteSpace: 'nowrap',
+                  border: `1px solid ${active ? 'var(--g)' : 'var(--paper3)'}`,
+                  background: active ? 'var(--g5)' : done ? 'var(--paper2)' : 'transparent',
+                  color: active ? 'var(--g3)' : done ? 'var(--ink2)' : 'var(--ink4)',
+                  fontWeight: active ? 500 : 400,
+                }}
+              >
+                {done && <i className="ti ti-check" style={{ fontSize: 9, marginRight: 3 }} />}
+                {s.short}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Stages whose content lives in a dedicated tool page. The flow links out (state
+// is preserved so users resume where they left off) and can also skip.
+const HUB_STEPS: StepId[] = ['photos', 'videos', 'audio', 'letters', 'documents', 'tree'];
+const HUB_CONTENT: Record<string, { icon: string; title: string; body: string; cta?: string; href?: string; optional?: boolean }> = {
+  photos: {
+    icon: 'ti-photo', title: 'Photos',
+    body: 'Add family photos — scan old prints or upload from your phone. Faces are recognised and linked to the right person.',
+    cta: 'Open the photo album', href: '/album',
+  },
+  videos: {
+    icon: 'ti-video', title: 'Videos',
+    body: 'Record a short video on your phone and upload it, with guided prompts about their life. Later, a person’s videos can be merged into one biography video.',
+    cta: 'Open videos', href: '/album?tab=video',
+  },
+  audio: {
+    icon: 'ti-microphone', title: 'Audio recordings',
+    body: 'You can speak the answer to any question in the earlier steps — the tap-to-record button is on every question, and the original audio is saved. Prefer a calm, one-question-at-a-time mode?',
+    cta: 'Try voice-only mode', href: '/elderly',
+  },
+  letters: {
+    icon: 'ti-mail', title: 'Letters & messages for the future',
+    body: 'Write a sealed letter that opens on a future date or moment — a grandchild’s 18th birthday, a wedding day. Encrypted until then.',
+    cta: 'Write a future message', href: '/future',
+  },
+  documents: {
+    icon: 'ti-file-text', title: 'Important documents',
+    body: 'Attach documents worth keeping — certificates, letters, records. This section is optional and coming soon.',
+    optional: true,
+  },
+  tree: {
+    icon: 'ti-git-fork', title: 'Family tree',
+    body: 'Build the tree step by step — parents, siblings, grandparents, and beyond — so everyone connects.',
+    cta: 'Open the tree builder', href: '/tree/build',
+  },
+};
+
+function HubStep({
+  step, onNext, onBack, router,
+}: {
+  step: StepId;
+  onNext: () => void;
+  onBack: () => void;
+  router: ReturnType<typeof useRouter>;
+}) {
+  const c = HUB_CONTENT[step];
+  return (
+    <div className="fw">
+      <div className="ftit serif">{c.title}</div>
+      <div className="fsub">{c.body}</div>
+      <div className="tout" style={{ padding: 28, textAlign: 'center' }}>
+        <div className="fi-icon" style={{ margin: '0 auto 12px', width: 48, height: 48, fontSize: 22 }}>
+          <i className={`ti ${c.icon}`} />
+        </div>
+        {c.href && c.cta && (
+          <button className="bp" onClick={() => router.push(c.href!)}>
+            {c.cta} →
+          </button>
+        )}
+        <div style={{ fontSize: 11, color: 'var(--ink4)', marginTop: 12 }}>
+          {c.optional ? 'Optional — you can skip this.' : 'You can do this now, or skip and come back any time — your progress is saved.'}
+        </div>
+      </div>
+      <div className="brow">
+        <button className="bb" onClick={onBack}>Back</button>
+        <button className="bp" onClick={onNext}>{c.optional ? 'Skip' : 'Continue'}</button>
+      </div>
     </div>
   );
 }
@@ -83,10 +207,20 @@ export default function BeginPage() {
   const router = useRouter();
   const { state, ini, set, reset } = useFlow();
   const { user, configured, loading } = useUser();
-  const [step, setStepRaw] = useState<Step>('region');
+  const [step, setStepRaw] = useState<Step>('family');
   const [saving, setSaving] = useState(false);
   const [chapterTab, setChapterTab] = useState<'w' | 'r' | 't'>('w');
   const [genMsg, setGenMsg] = useState('Reading their story…');
+
+  // Move through the ordered stages by index.
+  function goNext() {
+    const i = STEP_IDS.indexOf(step as StepId);
+    if (i >= 0 && i < STEP_IDS.length - 1) setStep(STEP_IDS[i + 1]);
+  }
+  function goBack() {
+    const i = STEP_IDS.indexOf(step as StepId);
+    if (i > 0) setStep(STEP_IDS[i - 1]);
+  }
 
   // Persist the current step so navigating away (e.g. to sign in) and back
   // resumes exactly where you were — no re-asking, no lost answers (Bug 1).
@@ -102,8 +236,9 @@ export default function BeginPage() {
 
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem(STEP_KEY) as Step | null;
-      if (saved && saved !== 'gen') setStepRaw(saved);
+      const saved = sessionStorage.getItem(STEP_KEY) as StepId | null;
+      // Only resume into a stage that still exists (old builds used different ids).
+      if (saved && STEP_IDS.includes(saved)) setStepRaw(saved);
     } catch {
       /* ignore */
     }
@@ -223,7 +358,7 @@ export default function BeginPage() {
       });
     } finally {
       clearInterval(ticker);
-      setStep('chapter');
+      setStep('review');
     }
   }
 
@@ -289,76 +424,10 @@ export default function BeginPage() {
   return (
     <div>
       {/* ── STEP 0: REGION + LANGUAGE ───────────────────────────────────── */}
-      {step === 'region' && (
-        <div className="fw">
-          <div className="fey">YOUR FAMILY&apos;S LANGUAGE</div>
-          <div className="ftit serif">Where is your family from?</div>
-          <div className="fsub">
-            We&apos;ll suggest the languages spoken there — but every language stays open to you. You
-            can speak and write in whichever feels like home.
-          </div>
-
-          <div className="who-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
-            {REGIONS.map((r) => (
-              <div
-                key={r.id}
-                className={`wo${state.region === r.id ? ' sel' : ''}`}
-                onClick={() => {
-                  set('region', r.id);
-                  set('language', r.suggests[0]);
-                }}
-              >
-                <div className="wo-c">
-                  <i className="ti ti-check" style={{ fontSize: 9 }} />
-                </div>
-                <div className="wo-ic" style={{ fontSize: 24 }}>{r.flag}</div>
-                <div className="wo-t">{r.label}</div>
-              </div>
-            ))}
-          </div>
-
-          {state.region && (
-            <div className="field">
-              <label className="fl">Suggested for you</label>
-              <div className="sug-c" style={{ marginBottom: 12 }}>
-                {suggested.map((code) => {
-                  const lang = LANGUAGES.find((l) => l.code === code);
-                  if (!lang) return null;
-                  return (
-                    <button
-                      key={code}
-                      className="schip"
-                      style={state.language === code ? { borderColor: 'var(--g)', color: 'var(--g3)', fontWeight: 500 } : undefined}
-                      onClick={() => set('language', code)}
-                    >
-                      {lang.native}
-                    </button>
-                  );
-                })}
-              </div>
-              <label className="fl">All languages</label>
-              <select className="fi2" value={state.language} onChange={(e) => set('language', e.target.value)}>
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.native} — {l.english}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <button className="bp" disabled={!state.region} onClick={() => setStep('who')}>
-            Continue
-          </button>
-        </div>
-      )}
-
-      {/* ── STEP 1: WHO ─────────────────────────────────────────────────── */}
-      {step === 'who' && (
+      {step === 'family' && (
         <>
-          <PROG active={1} />
+          <Stepper current="family" onJump={(id) => setStep(id)} />
           <div className="fw">
-            <div className="fey">STEP 1 OF 5</div>
             <div className="ftit serif">Who are you starting with?</div>
             <div className="fsub">
               Add every family member over time. Start with whoever matters most right now.
@@ -381,22 +450,76 @@ export default function BeginPage() {
                 </div>
               ))}
             </div>
+
+            <div className="slbl">Where is your family from?</div>
+            <div className="fsub" style={{ marginBottom: 12 }}>
+              We&apos;ll suggest the languages spoken there — but every language stays open to you.
+            </div>
+            <div className="who-grid" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+              {REGIONS.map((r) => (
+                <div
+                  key={r.id}
+                  className={`wo${state.region === r.id ? ' sel' : ''}`}
+                  onClick={() => {
+                    set('region', r.id);
+                    set('language', r.suggests[0]);
+                  }}
+                >
+                  <div className="wo-c">
+                    <i className="ti ti-check" style={{ fontSize: 9 }} />
+                  </div>
+                  <div className="wo-ic" style={{ fontSize: 24 }}>{r.flag}</div>
+                  <div className="wo-t">{r.label}</div>
+                </div>
+              ))}
+            </div>
+
+            {state.region && (
+              <div className="field" style={{ marginTop: 14 }}>
+                <label className="fl">Suggested for you</label>
+                <div className="sug-c" style={{ marginBottom: 12 }}>
+                  {suggested.map((code) => {
+                    const lang = LANGUAGES.find((l) => l.code === code);
+                    if (!lang) return null;
+                    return (
+                      <button
+                        key={code}
+                        className="schip"
+                        style={state.language === code ? { borderColor: 'var(--g)', color: 'var(--g3)', fontWeight: 500 } : undefined}
+                        onClick={() => set('language', code)}
+                      >
+                        {lang.native}
+                      </button>
+                    );
+                  })}
+                </div>
+                <label className="fl">All languages</label>
+                <select className="fi2" value={state.language} onChange={(e) => set('language', e.target.value)}>
+                  {LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.native} — {l.english}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div
               className="ibox"
               style={{ background: 'var(--paper2)', borderColor: 'var(--paper3)', color: 'var(--ink3)' }}
             >
               <i className="ti ti-accessible" /> Filling this for an elderly person? Try{' '}
-              <b
-                style={{ cursor: 'pointer', color: 'var(--g3)' }}
-                onClick={() => router.push('/elderly')}
-              >
+              <b style={{ cursor: 'pointer', color: 'var(--g3)' }} onClick={() => router.push('/elderly')}>
                 &nbsp;Voice-only mode&nbsp;
               </b>{' '}
               — large text, one question at a time, just speaking.
             </div>
-            <button className="bp" disabled={!state.who} onClick={() => setStep('basics')}>
-              Continue
-            </button>
+            <div className="brow">
+              <button className="bb" onClick={() => router.push('/archive')}>Cancel</button>
+              <button className="bp" disabled={!state.who || !state.region} onClick={goNext}>
+                Continue
+              </button>
+            </div>
           </div>
         </>
       )}
@@ -404,9 +527,8 @@ export default function BeginPage() {
       {/* ── STEP 2: BASICS ──────────────────────────────────────────────── */}
       {step === 'basics' && (
         <>
-          <PROG active={2} />
+          <Stepper current="basics" onJump={(id) => setStep(id)} />
           <div className="fw">
-            <div className="fey">STEP 2 OF 5</div>
             <div className="ftit serif">Tell us about them</div>
             <div className="fsub">
               Everything can be edited any time. Nothing is final until you want it to be.
@@ -530,10 +652,10 @@ export default function BeginPage() {
               from the archive.
             </div>
             <div className="brow">
-              <button className="bb" onClick={() => setStep('who')}>
+              <button className="bb" onClick={goBack}>
                 Back
               </button>
-              <button className="bp" disabled={state.name.trim().length < 2} onClick={() => setStep('story')}>
+              <button className="bp" disabled={state.name.trim().length < 2} onClick={goNext}>
                 Continue
               </button>
             </div>
@@ -544,10 +666,9 @@ export default function BeginPage() {
       {/* ── STEP 3: STORY ───────────────────────────────────────────────── */}
       {step === 'story' && (
         <>
-          <PROG active={3} />
+          <Stepper current="story" onJump={(id) => setStep(id)} />
           <div className="fw">
-            <div className="fey">STEP 3 OF 5</div>
-            <div className="ftit serif">A few quick questions</div>
+            <div className="ftit serif">Their life story</div>
             <div className="fsub">
               Tap an answer — or type your own. Each one takes seconds, and together they become their
               story.
@@ -623,12 +744,25 @@ export default function BeginPage() {
               </div>
             ))}
 
-            {/* Quick one-line questions — small personal details (all optional). */}
-            <div className="slbl">A few quick favourites (optional)</div>
-            <div className="fsub" style={{ marginBottom: 12 }}>
-              Little details that make a profile feel like <em>them</em>. Answer any that fit.
+            <div className="brow" style={{ marginTop: 20 }}>
+              <button className="bb" onClick={goBack}>Back</button>
+              <button className="bp" onClick={goNext}>Continue</button>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 26 }}>
+          </div>
+        </>
+      )}
+
+      {/* ── STEP 4: QUESTIONNAIRE & MEMORIES (quick favourites) ─────────────── */}
+      {step === 'quick' && (
+        <>
+          <Stepper current="quick" onJump={(id) => setStep(id)} />
+          <div className="fw">
+            <div className="ftit serif">Questionnaire &amp; memories</div>
+            <div className="fsub">
+              Little details that make a profile feel like <em>them</em>. All optional — answer any
+              that fit.
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 20 }}>
               {QUICK_QUESTIONS.map((q) => (
                 <div key={q.id}>
                   <label className="fl" style={{ marginBottom: 4 }}>{q.label}</label>
@@ -641,10 +775,62 @@ export default function BeginPage() {
                 </div>
               ))}
             </div>
+            <div className="brow">
+              <button className="bb" onClick={goBack}>Back</button>
+              <button className="bp" onClick={goNext}>Continue</button>
+            </div>
+          </div>
+        </>
+      )}
 
-            {/* Timeline milestones — specific life events, not just dates. */}
-            <div className="slbl">Life milestones (optional)</div>
-            <div className="fsub" style={{ marginBottom: 12 }}>
+      {/* ── STEPS 5–8, 11: media & tools that live in dedicated pages ───────── */}
+      {HUB_STEPS.includes(step as StepId) && (
+        <>
+          <Stepper current={step as StepId} onJump={(id) => setStep(id)} />
+          <HubStep step={step as StepId} onNext={goNext} onBack={goBack} router={router} />
+        </>
+      )}
+
+      {/* ── STEP 10: SOCIAL MEDIA ──────────────────────────────────────────── */}
+      {step === 'social' && (
+        <>
+          <Stepper current="social" onJump={(id) => setStep(id)} />
+          <div className="fw">
+            <div className="ftit serif">Social &amp; web links</div>
+            <div className="fsub">
+              Add profiles or a website so family can find and remember them online. All optional.
+            </div>
+            <div style={{ display: 'grid', gap: 8 }}>
+              {SOCIAL_LINKS.map((s) => (
+                <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div className="fi-icon" style={{ margin: 0, width: 34, height: 34, flexShrink: 0 }}>
+                    <i className={`ti ${s.icon}`} />
+                  </div>
+                  <input
+                    className="fi2"
+                    style={{ flex: 1 }}
+                    placeholder={`${s.label} — ${s.placeholder}`}
+                    value={state.socials[s.id] ?? ''}
+                    onChange={(e) => set('socials', { ...state.socials, [s.id]: e.target.value })}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="brow" style={{ marginTop: 20 }}>
+              <button className="bb" onClick={goBack}>Back</button>
+              <button className="bp" onClick={goNext}>Continue</button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* ── STEP 12: TIMELINE & MAJOR LIFE EVENTS ──────────────────────────── */}
+      {step === 'timeline' && (
+        <>
+          <Stepper current="timeline" onJump={(id) => setStep(id)} />
+          <div className="fw">
+            <div className="ftit serif">Timeline &amp; major life events</div>
+            <div className="fsub">
               Add the moments that mattered — birth, school, marriage, career, awards, and more.
             </div>
             {state.milestones.length > 0 && (
@@ -685,36 +871,9 @@ export default function BeginPage() {
             <button className="bb" style={{ marginTop: 8 }} onClick={addMilestone}>
               + Add milestone
             </button>
-
-            {/* Social & web links — optional. */}
-            <div className="slbl" style={{ marginTop: 26 }}>Social &amp; web links (optional)</div>
-            <div className="fsub" style={{ marginBottom: 12 }}>
-              Add profiles or a website so family can find and remember them online.
-            </div>
-            <div style={{ display: 'grid', gap: 8 }}>
-              {SOCIAL_LINKS.map((s) => (
-                <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <div className="fi-icon" style={{ margin: 0, width: 34, height: 34, flexShrink: 0 }}>
-                    <i className={`ti ${s.icon}`} />
-                  </div>
-                  <input
-                    className="fi2"
-                    style={{ flex: 1 }}
-                    placeholder={`${s.label} — ${s.placeholder}`}
-                    value={state.socials[s.id] ?? ''}
-                    onChange={(e) => set('socials', { ...state.socials, [s.id]: e.target.value })}
-                  />
-                </div>
-              ))}
-            </div>
-
             <div className="brow" style={{ marginTop: 20 }}>
-              <button className="bb" onClick={() => setStep('basics')}>
-                Back
-              </button>
-              <button className="bp" onClick={generate}>
-                Write their chapter ✦
-              </button>
+              <button className="bb" onClick={goBack}>Back</button>
+              <button className="bp" onClick={goNext}>Continue to review</button>
             </div>
           </div>
         </>
@@ -740,11 +899,31 @@ export default function BeginPage() {
       )}
 
       {/* ── STEP 4: CHAPTER ─────────────────────────────────────────────── */}
-      {step === 'chapter' && ch && (
+      {step === 'review' && !ch && (
         <>
-          <PROG active={4} />
+          <Stepper current="review" onJump={(id) => setStep(id)} />
+          <div className="fw" style={{ textAlign: 'center' }}>
+            <div className="ftit serif">Review &amp; publish</div>
+            <div className="fsub">
+              That&apos;s everything. Generate {firstName}&apos;s chapter from what you shared — you can
+              refine and edit it before saving.
+            </div>
+            <div className="tout" style={{ padding: 24 }}>
+              <div style={{ fontSize: 13, color: 'var(--ink3)', marginBottom: 4 }}>Ready to write</div>
+              <div className="serif" style={{ fontSize: 22, marginBottom: 12 }}>{state.name || 'This person'}</div>
+              <button className="bp" onClick={generate}>Write their chapter ✦</button>
+            </div>
+            <div className="brow">
+              <button className="bb" onClick={goBack}>Back</button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {step === 'review' && ch && (
+        <>
+          <Stepper current="review" onJump={(id) => setStep(id)} />
           <div className="fw" style={{ maxWidth: 620 }}>
-            <div className="fey">STEP 4 OF 5 — THEIR CHAPTER</div>
             <div className="ftit serif">{firstName}&apos;s chapter</div>
             <div className="fsub">Read both versions. Edit anything. Then save it forever.</div>
 

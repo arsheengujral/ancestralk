@@ -22,7 +22,7 @@ import {
   type StoredRawAnswers,
   type LoadedVoiceRecording,
 } from '@/lib/familyStore';
-import { QUESTIONS } from '@/lib/questions';
+import { QUESTIONS, SOCIAL_LINKS } from '@/lib/questions';
 
 function initials(name: string | null | undefined): string {
   return (name ?? '').trim().split(' ').filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase() || '?';
@@ -503,6 +503,31 @@ function ProfileInner() {
             <i className="ti ti-pencil" style={{ color: 'var(--g)' }} /> Each version is independently
             editable and regenerates on demand. Nothing is changed without your permission.
           </div>
+
+          {/* Social & web links */}
+          {dbMember?.social_links && Object.keys(dbMember.social_links).length > 0 && (
+            <>
+              <div className="slbl">Links</div>
+              <div className="tout" style={{ padding: 14, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {SOCIAL_LINKS.filter((s) => dbMember.social_links?.[s.id]).map((s) => {
+                  const raw = dbMember.social_links![s.id];
+                  const href = /^https?:\/\//.test(raw) ? raw : `https://${raw.replace(/^@/, '')}`;
+                  return (
+                    <a
+                      key={s.id}
+                      className="bb"
+                      style={{ padding: '8px 14px', fontSize: 12, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <i className={`ti ${s.icon}`} /> {s.label}
+                    </a>
+                  );
+                })}
+              </div>
+            </>
+          )}
 
           {/* Voice recordings — the exact original audio + transcript, downloadable. */}
           {recordings.length > 0 && (

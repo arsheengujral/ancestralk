@@ -52,6 +52,24 @@ const QUESTION_LABELS: Record<string, string> = {
   proud: 'What people are most proud of',
   achievement: 'Biggest achievement',
   memory: 'A favourite memory',
+  // Quick one-line favourites (lib/questions QUICK_QUESTIONS).
+  q_three_words: 'Three words that describe them',
+  q_smile: 'What makes them smile',
+  q_grateful: 'Most grateful for',
+  q_food: 'Favourite food',
+  q_song: 'Favourite song',
+  q_movie: 'Favourite movie',
+  q_show: 'Favourite TV show',
+  q_book: 'Favourite book',
+  q_cartoon: 'Favourite cartoon character',
+  q_quote: 'Favourite quote',
+  q_festival: 'Favourite festival',
+  q_hobby: 'Favourite hobby',
+  q_travel: 'Favourite place travelled',
+  q_dream_dest: 'Dream destination',
+  q_child_memory: 'Favourite childhood memory',
+  q_life_lesson: 'Biggest life lesson',
+  q_advice: 'Advice for future generations',
 };
 
 interface ChapterPayload {

@@ -40,6 +40,7 @@ export interface FlowState {
   // New questionnaire (lib/questions): answers keyed by question id, plus
   // structured timeline milestones.
   answers: Record<string, string>;
+  socials: Record<string, string>; // social/web links keyed by SOCIAL_LINKS id
   milestones: { type: string; year: string; detail: string }[];
   photo: string; // data URL (mock) or signed URL (real)
   recs: Record<string, boolean>;
@@ -50,7 +51,7 @@ const EMPTY: FlowState = {
   region: '', language: 'en',
   who: '', name: '', year: '', town: '', known: '', relationshipStatus: '',
   q1: '', q2: '', q3: '', q4: '', q5: '',
-  answers: {}, milestones: [],
+  answers: {}, socials: {}, milestones: [],
   photo: '', recs: {}, chapter: null,
 };
 

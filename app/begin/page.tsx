@@ -6,7 +6,7 @@ import { useFlow, type ChapterResult } from '@/components/FlowProvider';
 import { useUser } from '@/lib/useUser';
 import { getFamilyContext, saveMember } from '@/lib/familyStore';
 import { LANGUAGES, REGIONS, englishName } from '@/lib/languages';
-import { QUESTIONS, MILESTONE_TYPES } from '@/lib/questions';
+import { QUESTIONS, QUICK_QUESTIONS, SOCIAL_LINKS, MILESTONE_TYPES } from '@/lib/questions';
 import { regionPlaceholder, regionDemoText, regionKnownSuggestions } from '@/lib/regionExamples';
 import VoiceRecorder from '@/components/VoiceRecorder';
 import VoicePlayback from '@/components/VoicePlayback';
@@ -623,6 +623,25 @@ export default function BeginPage() {
               </div>
             ))}
 
+            {/* Quick one-line questions — small personal details (all optional). */}
+            <div className="slbl">A few quick favourites (optional)</div>
+            <div className="fsub" style={{ marginBottom: 12 }}>
+              Little details that make a profile feel like <em>them</em>. Answer any that fit.
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 26 }}>
+              {QUICK_QUESTIONS.map((q) => (
+                <div key={q.id}>
+                  <label className="fl" style={{ marginBottom: 4 }}>{q.label}</label>
+                  <input
+                    className="fi2"
+                    placeholder={q.placeholder}
+                    value={state.answers[q.id] ?? ''}
+                    onChange={(e) => setAnswer(q.id, e.target.value)}
+                  />
+                </div>
+              ))}
+            </div>
+
             {/* Timeline milestones — specific life events, not just dates. */}
             <div className="slbl">Life milestones (optional)</div>
             <div className="fsub" style={{ marginBottom: 12 }}>
@@ -666,6 +685,28 @@ export default function BeginPage() {
             <button className="bb" style={{ marginTop: 8 }} onClick={addMilestone}>
               + Add milestone
             </button>
+
+            {/* Social & web links — optional. */}
+            <div className="slbl" style={{ marginTop: 26 }}>Social &amp; web links (optional)</div>
+            <div className="fsub" style={{ marginBottom: 12 }}>
+              Add profiles or a website so family can find and remember them online.
+            </div>
+            <div style={{ display: 'grid', gap: 8 }}>
+              {SOCIAL_LINKS.map((s) => (
+                <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div className="fi-icon" style={{ margin: 0, width: 34, height: 34, flexShrink: 0 }}>
+                    <i className={`ti ${s.icon}`} />
+                  </div>
+                  <input
+                    className="fi2"
+                    style={{ flex: 1 }}
+                    placeholder={`${s.label} — ${s.placeholder}`}
+                    value={state.socials[s.id] ?? ''}
+                    onChange={(e) => set('socials', { ...state.socials, [s.id]: e.target.value })}
+                  />
+                </div>
+              ))}
+            </div>
 
             <div className="brow" style={{ marginTop: 20 }}>
               <button className="bb" onClick={() => setStep('basics')}>
@@ -759,10 +800,16 @@ export default function BeginPage() {
 
               {chapterTab === 'r' && (
                 <div className="sraw">
-                  {QUESTIONS.map((q) => {
-                    const v = (state.answers[q.id] ?? '').split('|').filter(Boolean).join(', ');
-                    return v ? `${tailorLabel(q.label, state.who, q.id)}\n${v}` : '';
-                  })
+                  {[
+                    ...QUESTIONS.map((q) => {
+                      const v = (state.answers[q.id] ?? '').split('|').filter(Boolean).join(', ');
+                      return v ? `${tailorLabel(q.label, state.who, q.id)}\n${v}` : '';
+                    }),
+                    ...QUICK_QUESTIONS.map((q) => {
+                      const v = (state.answers[q.id] ?? '').trim();
+                      return v ? `${q.label}: ${v}` : '';
+                    }),
+                  ]
                     .filter(Boolean)
                     .join('\n\n') || 'Your own words appear here.'}
                 </div>

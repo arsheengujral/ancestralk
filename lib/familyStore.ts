@@ -27,9 +27,20 @@ export interface SavedMember {
   known_for?: string | null;
   relationship_status?: string | null;
   relationship: string | null;
+  social_links?: Record<string, string> | null;
   photo_url: string | null;
   role: string;
   is_admin: boolean;
+}
+
+/** Drop blank social links so we never store empty strings. */
+function cleanSocials(socials: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(socials ?? {})) {
+    const trimmed = (v ?? '').trim();
+    if (trimmed) out[k] = trimmed;
+  }
+  return out;
 }
 
 /** Shape of stories.raw_answers as written by saveMember. */
@@ -95,6 +106,7 @@ export async function saveMember(state: FlowState, familyId: string): Promise<st
       known_for: state.known || null,
       relationship_status: state.relationshipStatus || null,
       relationship: state.who || null,
+      social_links: cleanSocials(state.socials),
       photo_url: photoPath,
       role: 'contributor',
     })
@@ -181,7 +193,7 @@ export async function loadMemberWithStory(
   if (!supabase) return null;
   const { data: member } = await supabase
     .from('profiles')
-    .select('id, full_name, birth_year, hometown, known_for, relationship_status, relationship, photo_url, role, is_admin')
+    .select('id, full_name, birth_year, hometown, known_for, relationship_status, relationship, social_links, photo_url, role, is_admin')
     .eq('id', profileId)
     .maybeSingle();
   if (!member) return null;

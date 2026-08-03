@@ -101,6 +101,55 @@ export const QUESTIONS: Question[] = [
   },
 ];
 
+/**
+ * Quick one-line questions — small personal details that make a profile feel
+ * alive and memorable. All optional; each is a short single-line answer, stored
+ * in `answers` under its id and woven into the story.
+ */
+export interface QuickQuestion {
+  id: string;
+  label: string;
+  placeholder?: string;
+}
+
+export const QUICK_QUESTIONS: QuickQuestion[] = [
+  { id: 'q_three_words', label: 'Three words that describe them', placeholder: 'e.g. warm, stubborn, generous' },
+  { id: 'q_smile', label: 'What always makes them smile?', placeholder: '…' },
+  { id: 'q_grateful', label: 'What are they most grateful for?', placeholder: '…' },
+  { id: 'q_food', label: 'Favourite food', placeholder: '…' },
+  { id: 'q_song', label: 'Favourite song', placeholder: '…' },
+  { id: 'q_movie', label: 'Favourite movie', placeholder: '…' },
+  { id: 'q_show', label: 'Favourite TV show', placeholder: '…' },
+  { id: 'q_book', label: 'Favourite book', placeholder: '…' },
+  { id: 'q_cartoon', label: 'Favourite cartoon character', placeholder: '…' },
+  { id: 'q_quote', label: 'Favourite quote or saying', placeholder: '…' },
+  { id: 'q_festival', label: 'Favourite festival', placeholder: '…' },
+  { id: 'q_hobby', label: 'Favourite hobby', placeholder: '…' },
+  { id: 'q_travel', label: 'Favourite place they travelled', placeholder: '…' },
+  { id: 'q_dream_dest', label: 'Dream destination', placeholder: '…' },
+  { id: 'q_child_memory', label: 'Favourite childhood memory', placeholder: '…' },
+  { id: 'q_life_lesson', label: 'Biggest life lesson', placeholder: '…' },
+  { id: 'q_advice', label: 'One piece of advice for future generations', placeholder: '…' },
+];
+
+/** Social / web links a person can add to their profile (all optional). */
+export interface SocialLink {
+  id: string;
+  label: string;
+  icon: string; // tabler icon class
+  placeholder: string;
+}
+
+export const SOCIAL_LINKS: SocialLink[] = [
+  { id: 'linkedin', label: 'LinkedIn', icon: 'ti-brand-linkedin', placeholder: 'linkedin.com/in/…' },
+  { id: 'instagram', label: 'Instagram', icon: 'ti-brand-instagram', placeholder: '@username' },
+  { id: 'facebook', label: 'Facebook', icon: 'ti-brand-facebook', placeholder: 'facebook.com/…' },
+  { id: 'x', label: 'X (Twitter)', icon: 'ti-brand-x', placeholder: '@username' },
+  { id: 'youtube', label: 'YouTube', icon: 'ti-brand-youtube', placeholder: 'youtube.com/@…' },
+  { id: 'website', label: 'Personal website', icon: 'ti-world', placeholder: 'https://…' },
+  { id: 'other', label: 'Other link', icon: 'ti-link', placeholder: 'https://…' },
+];
+
 /** Milestone types for the timeline step (specific life events, not just dates). */
 export const MILESTONE_TYPES = [
   'Birth',

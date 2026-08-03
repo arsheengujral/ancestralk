@@ -367,6 +367,56 @@ function ProfileInner() {
         </div>
       )}
 
+      {/* Profile completion dashboard — a clear overview of what's done / pending. */}
+      {dbMember && (() => {
+        const answers = dbRaw?.answers ?? {};
+        const sections: { label: string; done: boolean; go?: () => void }[] = [
+          { label: 'Basic information', done: Boolean(subjName && subjYear), go: openEdit },
+          { label: 'Life story', done: Boolean(store.full?.bodyParagraphs?.length) },
+          { label: 'Questionnaire & memories', done: Object.keys(answers).some((k) => !k.startsWith('q_') && answers[k]) },
+          { label: 'Quick favourites', done: Object.keys(answers).some((k) => k.startsWith('q_') && answers[k]) },
+          { label: 'Photos & videos', done: false, go: () => router.push('/album') },
+          { label: 'Voice recordings', done: recordings.length > 0 },
+          { label: 'Social & web links', done: Boolean(dbMember.social_links && Object.keys(dbMember.social_links).length) },
+          { label: 'Testimonials', done: testimonials.length > 0 },
+        ];
+        const done = sections.filter((s) => s.done).length;
+        const pct = Math.round((done / sections.length) * 100);
+        return (
+          <div className="tout" style={{ padding: 18, marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
+              <div className="slbl" style={{ marginTop: 0 }}>Profile completion</div>
+              <div className="serif" style={{ fontSize: 22, color: 'var(--g3)' }}>{pct}%</div>
+            </div>
+            <div style={{ height: 8, background: 'var(--paper3)', borderRadius: 4, overflow: 'hidden', marginBottom: 14 }}>
+              <div style={{ width: `${pct}%`, height: '100%', background: 'var(--g)', transition: 'width .4s' }} />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 6 }}>
+              {sections.map((s) => (
+                <button
+                  key={s.label}
+                  onClick={s.go}
+                  disabled={!s.go}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 8, textAlign: 'left', border: 'none',
+                    background: 'transparent', padding: '6px 4px', fontSize: 13,
+                    cursor: s.go ? 'pointer' : 'default', fontFamily: 'inherit',
+                    color: s.done ? 'var(--ink2)' : 'var(--ink3)',
+                  }}
+                >
+                  <i
+                    className={`ti ${s.done ? 'ti-circle-check-filled' : 'ti-circle-dashed'}`}
+                    style={{ color: s.done ? 'var(--g)' : 'var(--ink4)', fontSize: 16, flexShrink: 0 }}
+                  />
+                  <span>{s.label}</span>
+                  {s.go && !s.done && <i className="ti ti-arrow-right" style={{ marginLeft: 'auto', color: 'var(--g3)', fontSize: 13 }} />}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
       {chapterType === 'professional' ? (
         <div className="tout" style={{ padding: 20 }}>
           <div className="slbl" style={{ marginTop: 0 }}>Professional legacy</div>

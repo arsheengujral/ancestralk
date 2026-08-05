@@ -428,6 +428,23 @@ export default function BeginPage() {
         <>
           <Stepper current="family" onJump={(id) => setStep(id)} />
           <div className="fw">
+            <div
+              className="tout"
+              style={{ padding: 14, marginBottom: 18, display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+              onClick={() => router.push('/assistant')}
+            >
+              <div className="fi-icon" style={{ margin: 0, width: 38, height: 38, fontSize: 18 }}>
+                <i className="ti ti-sparkles" />
+              </div>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 14, fontWeight: 500 }}>Prefer to just talk?</div>
+                <div style={{ fontSize: 12, color: 'var(--ink3)' }}>
+                  Chat with the AI assistant and it fills the profile for you.
+                </div>
+              </div>
+              <i className="ti ti-arrow-right" style={{ color: 'var(--g3)' }} />
+            </div>
+
             <div className="ftit serif">Who are you starting with?</div>
             <div className="fsub">
               Add every family member over time. Start with whoever matters most right now.

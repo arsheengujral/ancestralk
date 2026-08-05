@@ -36,6 +36,7 @@ interface Member {
 }
 
 const QUICK_ACTIONS = [
+  { href: '/assistant', icon: 'ti-sparkles', t: 'Add with AI assistant', d: 'Just chat — it builds the profile' },
   { href: '/ask', icon: 'ti-message-circle-search', t: 'Ask your family', d: 'Answers from your archive' },
   { href: '/begin', icon: 'ti-user-plus', t: 'Add family member', d: 'Everyone gets a chapter' },
   { href: '/tree/build', icon: 'ti-git-fork', t: 'Build family tree', d: 'Add relatives step by step' },

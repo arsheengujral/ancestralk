@@ -60,6 +60,8 @@ interface FlowContextValue {
   ini: string;
   set: <K extends keyof FlowState>(key: K, value: FlowState[K]) => void;
   setRec: (id: string) => void;
+  /** Merge a partial state (deep-merging answers/socials) — used by the AI assistant. */
+  hydrate: (partial: Partial<FlowState>) => void;
   reset: () => void;
 }
 
@@ -104,6 +106,14 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       ini,
       set: (key, val) => setState((s) => ({ ...s, [key]: val })),
       setRec: (id) => setState((s) => ({ ...s, recs: { ...s.recs, [id]: true } })),
+      hydrate: (partial) =>
+        setState((s) => ({
+          ...s,
+          ...partial,
+          answers: { ...s.answers, ...(partial.answers ?? {}) },
+          socials: { ...s.socials, ...(partial.socials ?? {}) },
+          milestones: partial.milestones?.length ? partial.milestones : s.milestones,
+        })),
       reset: () => setState(EMPTY),
     };
   }, [state]);

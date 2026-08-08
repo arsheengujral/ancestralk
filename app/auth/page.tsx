@@ -84,7 +84,14 @@ function AuthContent() {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          setError(data.error ?? 'Could not create your account.');
+          const m = String(data.error ?? 'Could not create your account.');
+          // If the email already has an account, drop them onto the Sign In tab.
+          if (/already|sign in/i.test(m)) {
+            setMode('signin');
+            setError('You already have an account — please sign in with your password below.');
+          } else {
+            setError(m);
+          }
           return;
         }
       }
@@ -182,8 +189,16 @@ function AuthContent() {
           </button>
 
           {error && (
-            <div className="enote" style={{ color: 'var(--g3)', marginTop: 12 }}>
-              <i className="ti ti-alert-triangle" /> {error}
+            <div
+              role="alert"
+              style={{
+                marginTop: 12, padding: '10px 12px', borderRadius: 8, fontSize: 13, lineHeight: 1.5,
+                background: '#FDECEA', border: '1px solid #F5C6C0', color: '#B02A1A',
+                display: 'flex', gap: 8, alignItems: 'flex-start',
+              }}
+            >
+              <i className="ti ti-alert-triangle" style={{ marginTop: 1, flexShrink: 0 }} />
+              <span>{error}</span>
             </div>
           )}
 

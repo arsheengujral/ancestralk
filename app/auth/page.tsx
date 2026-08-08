@@ -28,7 +28,7 @@ function AuthContent() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [mode, setMode] = useState<'signup' | 'signin'>('signup');
+  const [mode, setMode] = useState<'signup' | 'signin'>('signin');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -44,6 +44,16 @@ function AuthContent() {
     if (pw.length < 8) return 'Password must be at least 8 characters.';
     if (!/[a-zA-Z]/.test(pw) || !/[0-9]/.test(pw)) return 'Password must include a letter and a number.';
     return null;
+  }
+
+  // Turn raw errors into something a person can act on — especially the common
+  // "server unreachable" case (a paused/unreachable Supabase project).
+  function friendly(msg: string): string {
+    if (/fetch|network|Failed to fetch|ERR_|NXDOMAIN|load failed/i.test(msg)) {
+      return "Couldn't reach the server. Your Supabase project may be paused — restore it from the Supabase dashboard, then try again.";
+    }
+    if (/invalid login credentials/i.test(msg)) return 'That email and password don’t match. Check them, or create an account.';
+    return msg;
   }
 
   // Primary path: email + password (no email link needed to get started).
@@ -64,29 +74,27 @@ function AuthContent() {
     }
     setBusy(true);
     setError('');
-    if (mode === 'signup') {
-      // Create an already-confirmed account server-side, then sign in — no
-      // confirmation email needed.
-      const res = await fetch('/api/auth/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setBusy(false);
-        setError(data.error ?? 'Could not create your account.');
-        return;
+    try {
+      if (mode === 'signup') {
+        // Create an already-confirmed account server-side, then sign in.
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email.trim(), password }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          setError(data.error ?? 'Could not create your account.');
+          return;
+        }
       }
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      setBusy(false);
-      if (error) setError(error.message);
+      if (error) setError(friendly(error.message));
       else window.location.href = next;
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    } catch (err) {
+      setError(friendly(err instanceof Error ? err.message : String(err)));
+    } finally {
       setBusy(false);
-      if (error) setError(error.message);
-      else window.location.href = next;
     }
   }
 
@@ -128,12 +136,28 @@ function AuthContent() {
         </div>
       ) : (
         <>
+          {/* Sign In / Sign Up tabs — a familiar login layout. */}
+          <div className="stabs" style={{ marginBottom: 18 }}>
+            <button
+              className={`stab${mode === 'signin' ? ' on' : ''}`}
+              onClick={() => { setMode('signin'); setError(''); }}
+            >
+              Sign In
+            </button>
+            <button
+              className={`stab${mode === 'signup' ? ' on' : ''}`}
+              onClick={() => { setMode('signup'); setError(''); }}
+            >
+              Create Account
+            </button>
+          </div>
 
           <div className="field">
             <label className="fl">{t('email')}</label>
             <input
               className="fi2"
               type="email"
+              autoComplete="email"
               placeholder={t('emailPlaceholder')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -145,6 +169,7 @@ function AuthContent() {
             <input
               className="fi2"
               type="password"
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               placeholder={mode === 'signup' ? 'At least 8 characters, with a letter and a number' : 'Your password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -152,41 +177,31 @@ function AuthContent() {
               disabled={!configured}
             />
           </div>
-          <button className="bp" onClick={submitPassword} disabled={busy || !configured}>
-            {busy ? '…' : mode === 'signup' ? 'Create my account ✦' : 'Sign in'}
+          <button className="bp" style={{ width: '100%' }} onClick={submitPassword} disabled={busy || !configured}>
+            {busy ? '…' : mode === 'signup' ? 'Create account ✦' : 'Sign in'}
           </button>
 
-          <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--ink3)', marginTop: 12 }}>
-            {mode === 'signup' ? 'Already have an account?' : 'New here?'}{' '}
-            <button
-              onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setError(''); }}
-              style={{ background: 'none', border: 'none', color: 'var(--g3)', fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit', fontSize: 12 }}
-            >
-              {mode === 'signup' ? 'Sign in' : 'Create an account'}
-            </button>
-          </div>
-
-          {configured && (
-            <div style={{ textAlign: 'center', color: 'var(--ink4)', fontSize: 12, margin: '14px 0 8px' }}>
-              — {t('or')} —
+          {error && (
+            <div className="enote" style={{ color: 'var(--g3)', marginTop: 12 }}>
+              <i className="ti ti-alert-triangle" /> {error}
             </div>
           )}
+
           {configured && (
-            <button className="bb" style={{ width: '100%' }} onClick={emailLink} disabled={busy || !email.trim()}>
-              <i className="ti ti-mail" /> Email me a sign-in link instead
-            </button>
+            <>
+              <div style={{ textAlign: 'center', color: 'var(--ink4)', fontSize: 12, margin: '16px 0 8px' }}>
+                — {t('or')} —
+              </div>
+              <button className="bb" style={{ width: '100%' }} onClick={emailLink} disabled={busy || !email.trim()}>
+                <i className="ti ti-mail" /> Email me a sign-in link instead
+              </button>
+            </>
           )}
 
           {!configured && (
             <div className="ibox" style={{ marginTop: 16 }}>
               <i className="ti ti-info-circle" /> Accounts activate once Supabase keys are configured.
               For now, you can explore the whole product.
-            </div>
-          )}
-
-          {error && (
-            <div className="enote" style={{ color: 'var(--g3)', marginTop: 10 }}>
-              <i className="ti ti-alert-triangle" /> {error}
             </div>
           )}
 

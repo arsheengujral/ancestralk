@@ -6,6 +6,7 @@ import { rtlLocales } from '@/i18n/request';
 import { FlowProvider } from '@/components/FlowProvider';
 import { DesignProvider } from '@/components/DesignProvider';
 import Nav from '@/components/Nav';
+import DemoBanner from '@/components/DemoBanner';
 import FloatingGuide from '@/components/FloatingGuide';
 import './globals.css';
 
@@ -47,6 +48,7 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           <FlowProvider>
             <DesignProvider>
+              <DemoBanner />
               <Nav />
               {children}
               <FloatingGuide />

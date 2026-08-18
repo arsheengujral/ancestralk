@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
 import PasswordField from '@/components/PasswordField';
+import { enterDemo } from '@/lib/demo';
 
 /**
  * Warm account flow (Phase 3 must-have #4). Visitors can explore the product
@@ -228,6 +229,26 @@ function AuthContent() {
           </Link>
         </>
       )}
+
+      {/* Demo / Test mode — explore the whole product with a sample family. */}
+      <div className="tout" style={{ marginTop: 18, padding: 16, textAlign: 'center' }}>
+        <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 2 }}>
+          <i className="ti ti-flask" style={{ color: 'var(--g)' }} /> Just want to look around?
+        </div>
+        <div style={{ fontSize: 12, color: 'var(--ink3)', marginBottom: 10 }}>
+          Explore the entire product with a pre-filled sample family — no account needed.
+        </div>
+        <button
+          className="bp"
+          style={{ width: '100%' }}
+          onClick={() => {
+            enterDemo();
+            window.location.href = '/archive';
+          }}
+        >
+          Enter demo mode →
+        </button>
+      </div>
 
       <div className="ibox" style={{ marginTop: 18 }}>
         <i className="ti ti-shield-lock" /> {t('guarantee')}

@@ -28,6 +28,12 @@ export async function middleware(req: NextRequest) {
   // Degraded mode — auth not configured. Let everything through.
   if (!url || !anon) return NextResponse.next();
 
+  // Demo / Test mode — a cookie-scoped sandbox that only ever renders fake
+  // sample data (the client data layer serves fixtures, never real rows). Let
+  // protected pages render so the product can be explored without an account.
+  // This is NOT a real-data bypass: no Supabase row is reachable this way.
+  if (req.cookies.get('ank-demo')?.value === '1') return NextResponse.next();
+
   const res = NextResponse.next();
   const supabase = createServerClient(url, anon, {
     cookies: {

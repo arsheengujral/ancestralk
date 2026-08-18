@@ -6,6 +6,7 @@ import type { TraditionItem } from '@/lib/traditions';
 import type { MapPlace, PlaceType } from '@/lib/mapPlaces';
 import type { ImportPreview } from '@/lib/importParsers';
 import { takeAllAudio } from '@/lib/voiceBuffer';
+import { isDemo, demo, DEMO_FAMILY_ID, DEMO_PROFILE_ID } from '@/lib/demo';
 
 /**
  * Client-side data layer connecting the screens to Supabase. When the user is
@@ -61,6 +62,7 @@ export interface SavedStory {
 
 /** True when there's an active session AND Supabase is configured. */
 export async function isDbActive(): Promise<boolean> {
+  if (isDemo()) return true;
   const supabase = createClient();
   if (!supabase) return false;
   const { data } = await supabase.auth.getUser();
@@ -69,6 +71,7 @@ export async function isDbActive(): Promise<boolean> {
 
 /** Ensure the user has a family + owner profile; returns their ids. */
 export async function getFamilyContext(): Promise<FamilyContext | null> {
+  if (isDemo()) return { familyId: DEMO_FAMILY_ID, profileId: DEMO_PROFILE_ID };
   const res = await fetch('/api/family/ensure', { method: 'POST' });
   if (!res.ok) return null;
   const data = await res.json();
@@ -170,6 +173,7 @@ async function resolvePhoto(photoUrl: string | null): Promise<string | null> {
 
 /** All members of the user's family, newest first. */
 export async function loadMembers(): Promise<SavedMember[]> {
+  if (isDemo()) return demo.members();
   const supabase = createClient();
   if (!supabase) return [];
   const { data, error } = await supabase
@@ -189,6 +193,7 @@ export async function loadMembers(): Promise<SavedMember[]> {
 export async function loadMemberWithStory(
   profileId: string,
 ): Promise<{ member: SavedMember; story: SavedStory | null } | null> {
+  if (isDemo()) return demo.memberStory(profileId);
   const supabase = createClient();
   if (!supabase) return null;
   const { data: member } = await supabase
@@ -320,6 +325,7 @@ export interface LoadedVoiceRecording {
 
 /** A member's saved voice recordings (original audio + transcript), for playback/download. */
 export async function loadVoiceRecordings(profileId: string): Promise<LoadedVoiceRecording[]> {
+  if (isDemo()) return [];
   const supabase = sb();
   if (!supabase) return [];
   const { data } = await supabase
@@ -355,6 +361,7 @@ export async function addPhoto(familyId: string, file: File, caption?: string): 
 }
 
 export async function loadPhotos(): Promise<LoadedPhoto[]> {
+  if (isDemo()) return demo.photos();
   const supabase = sb();
   if (!supabase) return [];
   const { data } = await supabase.from('photos').select('id, storage_path, caption, decade, source').order('created_at', { ascending: false });
@@ -386,6 +393,7 @@ export async function addVideo(familyId: string, file: File, caption?: string): 
 }
 
 export async function loadVideos(): Promise<LoadedVideo[]> {
+  if (isDemo()) return [];
   const supabase = sb();
   if (!supabase) return [];
   const { data } = await supabase.from('videos').select('id, storage_path, caption').order('created_at', { ascending: false });
@@ -400,6 +408,7 @@ export async function loadVideos(): Promise<LoadedVideo[]> {
 // ── Family name ──────────────────────────────────────────────────────────────
 /** The family's chosen display name, or null if never set (no invented default). */
 export async function loadFamilyName(): Promise<string | null> {
+  if (isDemo()) return demo.familyName();
   const supabase = sb();
   if (!supabase) return null;
   const { data } = await supabase.from('families').select('name').limit(1).maybeSingle();
@@ -407,6 +416,7 @@ export async function loadFamilyName(): Promise<string | null> {
 }
 
 export async function saveFamilyName(name: string): Promise<void> {
+  if (isDemo()) return demo.saveFamilyName(name);
   const supabase = sb();
   if (!supabase) return;
   const { data: fam } = await supabase.from('families').select('id').limit(1).maybeSingle();
@@ -543,6 +553,7 @@ export async function saveBusiness(familyId: string, b: BusinessRecord): Promise
 export interface FutureMessageRow { id: string; recipient_description: string | null; unlock_condition: string | null; unlock_date: string | null }
 
 export async function loadFutureMessages(): Promise<FutureMessageRow[]> {
+  if (isDemo()) return demo.futureMessages();
   const supabase = sb();
   if (!supabase) return [];
   const { data } = await supabase
@@ -665,6 +676,10 @@ export async function addContribution(
   familyId: string,
   input: { profileId?: string | null; authorName?: string; kind?: Contribution['kind']; body: string },
 ): Promise<string | null> {
+  if (isDemo()) {
+    demo.addContribution(input.profileId ?? '', input.authorName ?? 'You', input.body);
+    return 'demo-contribution';
+  }
   const supabase = sb();
   if (!supabase) return null;
   const { data: auth } = await supabase.auth.getUser();
@@ -690,6 +705,7 @@ export async function loadContributions(opts?: {
   status?: Contribution['status'];
   profileId?: string;
 }): Promise<Contribution[]> {
+  if (isDemo()) return demo.contributions(opts);
   const supabase = sb();
   if (!supabase) return [];
   let q = supabase
@@ -704,6 +720,7 @@ export async function loadContributions(opts?: {
 
 /** Owner action: approve / reject a contribution. */
 export async function setContributionStatus(id: string, status: Contribution['status']): Promise<void> {
+  if (isDemo()) return demo.setContributionStatus(id, status);
   const supabase = sb();
   if (!supabase) return;
   await supabase.from('contributions').update({ status }).eq('id', id);
@@ -721,6 +738,7 @@ export async function quickAddMember(
   familyId: string,
   opts: { name: string; relationship: string; birthYear?: string; photo?: File | null },
 ): Promise<string | null> {
+  if (isDemo()) return demo.addMember(opts.name, opts.relationship);
   const supabase = sb();
   if (!supabase) return null;
   let photoPath: string | null = null;
@@ -748,12 +766,14 @@ export async function updateMember(
   profileId: string,
   fields: { full_name?: string; birth_year?: string; hometown?: string; known_for?: string },
 ): Promise<void> {
+  if (isDemo()) return demo.updateMember(profileId, fields);
   const supabase = sb();
   if (!supabase) return;
   await supabase.from('profiles').update(fields).eq('id', profileId);
 }
 
 export async function deleteMember(profileId: string): Promise<void> {
+  if (isDemo()) return demo.deleteMember(profileId);
   const supabase = sb();
   if (!supabase) return;
   // Cascades remove the member's stories, timeline, media rows (FK on delete cascade).
@@ -762,6 +782,7 @@ export async function deleteMember(profileId: string): Promise<void> {
 
 // ── My own profile (role) + admin management ─────────────────────────────────
 export async function getMyProfile(): Promise<{ id: string; role: string; is_admin: boolean } | null> {
+  if (isDemo()) return { id: DEMO_PROFILE_ID, role: 'owner', is_admin: true };
   const supabase = sb();
   if (!supabase) return null;
   const { data: auth } = await supabase.auth.getUser();

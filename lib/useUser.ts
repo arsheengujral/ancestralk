@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { isDemo, exitDemo } from '@/lib/demo';
 
 export interface SessionUser {
   id: string;
@@ -20,6 +21,13 @@ export function useUser() {
   const configured = Boolean(supabase);
 
   useEffect(() => {
+    // Demo mode: present a fake signed-in user so the app behaves normally
+    // while the data layer serves only fixtures.
+    if (isDemo()) {
+      setUser({ id: 'demo-me', email: 'demo@ancestralk.test' });
+      setLoading(false);
+      return;
+    }
     if (!supabase) {
       setLoading(false);
       return;
@@ -44,6 +52,7 @@ export function useUser() {
   }, []);
 
   async function signOut() {
+    if (isDemo()) exitDemo();
     await supabase?.auth.signOut();
     setUser(null);
   }

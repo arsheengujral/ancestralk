@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
+import PasswordField from '@/components/PasswordField';
 
 /**
  * Warm account flow (Phase 3 must-have #4). Visitors can explore the product
@@ -173,14 +174,12 @@ function AuthContent() {
           </div>
           <div className="field">
             <label className="fl">Password</label>
-            <input
-              className="fi2"
-              type="password"
+            <PasswordField
+              value={password}
+              onChange={setPassword}
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               placeholder={mode === 'signup' ? 'At least 8 characters, with a letter and a number' : 'Your password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && submitPassword()}
+              onEnter={submitPassword}
               disabled={!configured}
             />
           </div>

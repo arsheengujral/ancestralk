@@ -7,6 +7,7 @@ import { FlowProvider } from '@/components/FlowProvider';
 import { DesignProvider } from '@/components/DesignProvider';
 import Nav from '@/components/Nav';
 import DemoBanner from '@/components/DemoBanner';
+import DemoTour from '@/components/DemoTour';
 import FloatingGuide from '@/components/FloatingGuide';
 import './globals.css';
 
@@ -51,6 +52,7 @@ export default async function RootLayout({
               <DemoBanner />
               <Nav />
               {children}
+              <DemoTour />
               <FloatingGuide />
             </DesignProvider>
           </FlowProvider>

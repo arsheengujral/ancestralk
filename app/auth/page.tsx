@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
 import PasswordField from '@/components/PasswordField';
 import { enterDemo } from '@/lib/demo';
+import OtpLogin from '@/components/OtpLogin';
 
 /**
  * Warm account flow (Phase 3 must-have #4). Visitors can explore the product
@@ -32,6 +33,7 @@ function AuthContent() {
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'signup' | 'signin'>('signin');
   const [sent, setSent] = useState(false);
+  const [useOtp, setUseOtp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -143,6 +145,11 @@ function AuthContent() {
           </div>
           <div className="fsub">{email}</div>
         </div>
+      ) : useOtp ? (
+        <div>
+          <div className="fey" style={{ marginBottom: 10 }}>SIGN IN WITH A ONE-TIME CODE</div>
+          <OtpLogin next={next} onBack={() => setUseOtp(false)} />
+        </div>
       ) : (
         <>
           {/* Sign In / Sign Up tabs — a familiar login layout. */}
@@ -207,6 +214,9 @@ function AuthContent() {
               <div style={{ textAlign: 'center', color: 'var(--ink4)', fontSize: 12, margin: '16px 0 8px' }}>
                 — {t('or')} —
               </div>
+              <button className="bb" style={{ width: '100%', marginBottom: 8 }} onClick={() => { setUseOtp(true); setError(''); }}>
+                <i className="ti ti-number" /> Sign in with a one-time code (OTP)
+              </button>
               <button className="bb" style={{ width: '100%' }} onClick={emailLink} disabled={busy || !email.trim()}>
                 <i className="ti ti-mail" /> Email me a sign-in link instead
               </button>

@@ -3,6 +3,7 @@
 import type {
   SavedMember, SavedStory, Contribution, LoadedPhoto,
 } from '@/lib/familyStore';
+import type { FlowState } from '@/components/FlowProvider';
 
 /**
  * Demo / Test Mode (#6-#8). A fully client-side sample family so the whole
@@ -118,6 +119,35 @@ export const demo = {
     const s = read();
     s.members = s.members.filter((m) => m.id !== id);
     write(s);
+  },
+  // Persist a member created through the full /begin flow (or the AI assistant).
+  saveMember: (state: FlowState): string => {
+    const s = read();
+    const id = `demo-${Date.now()}`;
+    const chapter = state.chapter;
+    s.members.push({
+      id,
+      full_name: state.name || 'A family member',
+      birth_year: state.year || null,
+      hometown: state.town || null,
+      known_for: state.known || null,
+      relationship_status: state.relationshipStatus || null,
+      relationship: state.who || null,
+      social_links: state.socials ?? {},
+      photo_url: state.photo || null,
+      role: 'contributor',
+      is_admin: false,
+      story: {
+        written_version: chapter?.bodyParagraphs.join('\n\n') ?? null,
+        raw_answers: { answers: state.answers, milestones: state.milestones, known: state.known },
+        tags: chapter?.tags ?? [],
+        portrait_quote: chapter?.quote ?? null,
+        language: state.language || 'en',
+        versions: chapter ? { full: chapter } : {},
+      },
+    });
+    write(s);
+    return id;
   },
   addMember: (name: string, relationship: string): string => {
     const s = read();

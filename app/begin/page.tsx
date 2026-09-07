@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useFlow, type ChapterResult } from '@/components/FlowProvider';
 import { useUser } from '@/lib/useUser';
 import { getFamilyContext, saveMember } from '@/lib/familyStore';
+import { isDemo } from '@/lib/demo';
 import { LANGUAGES, REGIONS, englishName } from '@/lib/languages';
 import { QUESTIONS, QUICK_QUESTIONS, SOCIAL_LINKS, MILESTONE_TYPES } from '@/lib/questions';
 import { regionPlaceholder, regionDemoText, regionKnownSuggestions } from '@/lib/regionExamples';
@@ -401,14 +402,15 @@ export default function BeginPage() {
   }
 
   async function requestSave() {
-    // Account required to save and protect private family data (must-have #4).
-    if (configured && !user) {
+    // Account required to save and protect private family data (must-have #4) —
+    // except in demo mode, which persists to the in-browser sample store.
+    if (!isDemo() && configured && !user) {
       router.push('/auth?next=/begin');
       return;
     }
     setSaving(true); // start the ceremony immediately
-    // Persist to the database in the background while the ceremony plays.
-    if (configured && user) {
+    // Persist in the background while the ceremony plays (real DB, or demo store).
+    if (isDemo() || (configured && user)) {
       try {
         const ctx = await getFamilyContext();
         if (ctx) {

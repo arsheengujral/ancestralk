@@ -85,6 +85,7 @@ export async function getFamilyContext(): Promise<FamilyContext | null> {
  * profile id, or null on failure.
  */
 export async function saveMember(state: FlowState, familyId: string): Promise<string | null> {
+  if (isDemo()) return demo.saveMember(state);
   const supabase = createClient();
   if (!supabase) return null;
 

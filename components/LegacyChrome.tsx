@@ -7,7 +7,7 @@ import DemoTour from '@/components/DemoTour';
 import FloatingGuide from '@/components/FloatingGuide';
 
 /** Routes built on the new design system render their own shell. */
-export const NEW_SYSTEM_PREFIXES = ['/preview', '/feed', '/messages', '/family', '/create', '/me'];
+export const NEW_SYSTEM_PREFIXES = ['/search', '/preview', '/feed', '/messages', '/family', '/create', '/me'];
 
 export function isNewSystem(pathname: string | null) {
   return !!pathname && NEW_SYSTEM_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + '/'));

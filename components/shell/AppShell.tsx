@@ -24,7 +24,8 @@ export const PRIMARY: { key: NavKey; label: string; icon: string; href: string }
 /** Secondary spaces map onto the 12 modules. `ready` = a working screen exists today. */
 export const SPACES: { label: string; icon: string; href: string; module: string; ready: boolean }[] = [
   { label: 'How are we related?', icon: 'tree', href: '/family', module: 'Our Family · Discovery', ready: true },
-  { label: 'Celebrate someone', icon: 'gift', href: '/collaborate', module: 'Celebrate Someone', ready: true },
+  { label: 'Celebrate someone', icon: 'gift', href: '/create#celebrate', module: 'Celebrate Someone', ready: false },
+  { label: 'Invite family', icon: 'users', href: '/collaborate', module: 'Our Family · Invitations', ready: true },
   { label: 'Life stories', icon: 'book', href: '/begin', module: 'Life Stories', ready: true },
   { label: 'Memory vault', icon: 'archive', href: '/album', module: 'Memory Vault', ready: true },
   { label: 'Legacy studio', icon: 'sparkle', href: '/book', module: 'Legacy Studio', ready: true },
@@ -88,16 +89,16 @@ export default function AppShell({
             </div>
           )}
         </div>
-        <label className="sh-search">
+        <form className="sh-search" action="/search" method="get" role="search">
           <Icon name="search" size={18} />
-          <span className="ui-sr">Search your family</span>
-          <input placeholder="Search people, memories…" />
-        </label>
+          <label htmlFor="sh-q" className="ui-sr">Search your family</label>
+          <input id="sh-q" name="q" placeholder="Search people, memories…" autoComplete="off" />
+        </form>
         <nav className="sh-primary">{PRIMARY.map((i) => <NavItem key={i.key} item={i} variant="rail" />)}</nav>
         <div className="ui-eyebrow" style={{ margin: '18px 12px 6px' }}>Spaces</div>
         <nav className="sh-spaces" aria-label="Family spaces">
           {SPACES.map((s) => (
-            <Link key={s.label} href={s.href} className="sh-space"><Icon name={s.icon} size={18} />{s.label}</Link>
+            <Link key={s.label} href={s.href} className="sh-space"><Icon name={s.icon} size={18} />{s.label}{!s.ready && <span className="ui-chip-outline ui-chip" style={{ marginLeft: 'auto' }}>Soon</span>}</Link>
           ))}
         </nav>
       </aside>
@@ -106,7 +107,7 @@ export default function AppShell({
         <div className="sh-brand ui-display">{BRAND.name}</div>
         <div className="ui-row" style={{ gap: 4 }}>
           {right}
-          <button className="ui-btn ui-btn-quiet ui-icon-btn" aria-label="Search"><Icon name="search" /></button>
+          <Link className="ui-btn ui-btn-quiet ui-icon-btn" aria-label="Search" href="/search"><Icon name="search" /></Link>
         </div>
       </header>
 

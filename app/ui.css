@@ -432,7 +432,7 @@
 .hm-sticker svg { border-radius: 22px; }
 .hm-s0 { left: 2%; top: 4%; } .hm-s1 { right: 4%; top: 2%; animation-delay: -1s; } .hm-s2 { left: 6%; bottom: 6%; animation-delay: -2s; }
 .hm-s3 { right: 8%; bottom: 4%; animation-delay: -3s; } .hm-s4 { left: 20%; top: -2%; display: none; } .hm-s5 { right: 22%; bottom: -4%; display: none; }
-@media (min-width: 1100px) { .hm-s4, .hm-s5 { display: block; } }
+/* s4, s5 stay hidden: at desktop widths they collided with the headline and the cards below. */
 @media (max-width: 760px) { .hm-sticker { transform: scale(.6) rotate(var(--rot)); } .hm-bubble { display: none; } }
 .hm-bubble { position: absolute; padding: 10px 16px; border-radius: 999px; background: var(--bg-raised); box-shadow: var(--shadow-2); font-weight: 700; font-size: .9em; }
 .hm-b1 { left: 0; top: 40%; background: var(--accent); color: var(--accent-fg); } .hm-b2 { right: 0; top: 46%; } .hm-b3 { left: 0; top: 56%; background: var(--tint); color: var(--tint-fg); }

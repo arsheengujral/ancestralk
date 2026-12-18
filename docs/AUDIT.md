@@ -1,3 +1,5 @@
+> **Update (18 Dec 2026):** re-testing on a real Postgres showed C1 (role escalation) was *not* fixed by the column-level revoke in 0005, and found related cross-family issues. They are fixed in migration 0008 and covered by `npm run test:db`. See `docs/phase0/01-codebase-audit.md`.
+
 # Ancestralk — Full Engineering Audit
 
 **Scope:** entire codebase (Next.js 14 App Router + Supabase + TypeScript, ~10k LOC, 20 pages, 15 API routes, 4 SQL migrations).

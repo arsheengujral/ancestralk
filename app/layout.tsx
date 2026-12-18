@@ -1,18 +1,17 @@
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
-import { cormorant, jost } from '@/lib/fonts';
+import { cormorant, jost, directionFontVars } from '@/lib/fonts';
 import { rtlLocales } from '@/i18n/request';
 import { FlowProvider } from '@/components/FlowProvider';
 import { DesignProvider } from '@/components/DesignProvider';
-import Nav from '@/components/Nav';
-import DemoBanner from '@/components/DemoBanner';
-import DemoTour from '@/components/DemoTour';
-import FloatingGuide from '@/components/FloatingGuide';
+import LegacyChrome from '@/components/LegacyChrome';
+import { BRAND } from '@/lib/brand';
 import './globals.css';
+import './ui.css';
 
 export const metadata: Metadata = {
-  title: 'Ancestralk — No one gets forgotten',
+  title: `${BRAND.name} — ${BRAND.tagline}`,
   description:
     "Capture the voices, stories, and faces of everyone you love — so that a century from now, your great-grandchildren will know exactly who you were.",
 };
@@ -36,7 +35,7 @@ export default async function RootLayout({
   const dir = rtlLocales.includes(locale) ? 'rtl' : 'ltr';
 
   return (
-    <html lang={locale} dir={dir} className={`${cormorant.variable} ${jost.variable}`}>
+    <html lang={locale} dir={dir} className={`${cormorant.variable} ${jost.variable} ${directionFontVars}`}>
       <head>
         {/* Tabler icon webfont — matches the icon set used throughout the prototype. */}
         <link
@@ -49,11 +48,7 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages}>
           <FlowProvider>
             <DesignProvider>
-              <DemoBanner />
-              <Nav />
-              {children}
-              <DemoTour />
-              <FloatingGuide />
+              <LegacyChrome>{children}</LegacyChrome>
             </DesignProvider>
           </FlowProvider>
         </NextIntlClientProvider>

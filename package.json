@@ -2,7 +2,7 @@
   "name": "ancestralk",
   "version": "0.1.0",
   "private": true,
-  "description": "Ancestralk — a premium family legacy platform. No one gets forgotten.",
+  "description": "Ancestralk \u2014 a premium family legacy platform. No one gets forgotten.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,7 +12,8 @@
     "security-check": "node scripts/security-check.mjs",
     "test": "vitest run",
     "test:db": "bash scripts/test-db.sh",
-    "test:e2e": "node tests/e2e/run.mjs"
+    "test:e2e": "node tests/e2e/run.mjs",
+    "photos": "node scripts/photo-manifest.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.65.0",

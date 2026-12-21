@@ -556,7 +556,7 @@ export default function BeginPage() {
               <label className="fl">Full name</label>
               <input
                 className="fi2"
-                placeholder={regionPlaceholder(state.region, 'name', 'e.g. Margaret Ellis')}
+                placeholder={regionPlaceholder(state.region, 'name', 'e.g. Kamala Sharma')}
                 value={state.name}
                 onChange={(e) => set('name', e.target.value)}
               />

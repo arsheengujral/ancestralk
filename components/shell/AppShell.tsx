@@ -95,12 +95,14 @@ export default function AppShell({
           <input id="sh-q" name="q" placeholder="Search people, memories…" autoComplete="off" />
         </form>
         <nav className="sh-primary">{PRIMARY.map((i) => <NavItem key={i.key} item={i} variant="rail" />)}</nav>
-        <div className="ui-eyebrow" style={{ margin: '18px 12px 6px' }}>Spaces</div>
-        <nav className="sh-spaces" aria-label="Family spaces">
-          {SPACES.map((s) => (
-            <Link key={s.label} href={s.href} className="sh-space"><Icon name={s.icon} size={18} />{s.label}{!s.ready && <span className="ui-chip-outline ui-chip" style={{ marginLeft: 'auto' }}>Soon</span>}</Link>
-          ))}
-        </nav>
+        <details className="sh-more">
+          <summary className="sh-space"><Icon name="grid" size={18} />More spaces<Icon name="down" size={14} /></summary>
+          <nav className="sh-spaces" aria-label="Family spaces">
+            {SPACES.map((s) => (
+              <Link key={s.label} href={s.href} className="sh-space"><Icon name={s.icon} size={18} />{s.label}{!s.ready && <span className="ui-chip-outline ui-chip" style={{ marginLeft: 'auto' }}>Soon</span>}</Link>
+            ))}
+          </nav>
+        </details>
       </aside>
 
       <header className="sh-top">

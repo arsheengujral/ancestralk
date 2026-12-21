@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Icon from '@/components/ui/Icon';
 import Portrait from '@/components/ui/Portrait';
-import Scene, { type SceneKind } from '@/components/ui/Scene';
+import Scene, { hasScenePhoto, type SceneKind } from '@/components/ui/Scene';
 import { relate, type KinGraph, type TermLocale } from '@/lib/kinship';
 import type { SamplePerson } from '@/lib/sampleFamily';
 
@@ -39,9 +39,9 @@ export default function ProfileView({
 
   return (
     <div className="ui-profile">
-      <div className="pf-cover">
-        <Scene kind={extras.cover ?? 'chai'} rounded={false} />
-      </div>
+      {hasScenePhoto(extras.cover ?? 'chai')
+        ? <div className="pf-cover"><Scene kind={extras.cover ?? 'chai'} rounded={false} /></div>
+        : <div className="pf-cover pf-cover-plain" aria-hidden="true" />}
       <div className="pf-head">
         <Portrait person={person} size={128} ring label={`Portrait of ${person.name}`} />
         <div className="pf-id">

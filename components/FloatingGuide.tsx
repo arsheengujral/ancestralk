@@ -31,7 +31,7 @@ const TIPS: Record<string, string[]> = {
     'Reminders go out automatically on birthdays.',
   ],
   '/book': [
-    'Add photos and videos — they appear inline here and as QR codes in print.',
+    'Add photos and videos — they play inline in the online book.',
     'What you see is exactly what ships.',
   ],
   '/settings': ['Everything can be edited later. Nothing is final.'],

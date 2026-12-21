@@ -16,9 +16,9 @@ export default function UiRoot({ children }: { children: React.ReactNode }) {
     d.addEventListener('change', sync); r.addEventListener('change', sync);
     return () => { d.removeEventListener('change', sync); r.removeEventListener('change', sync); };
   }, []);
-  const mode = prefs.mode === 'auto' ? (prefs.direction === 'noor' || systemDark ? 'dark' : 'light') : prefs.mode;
+  const mode = prefs.mode === 'auto' ? (systemDark ? 'dark' : 'light') : prefs.mode;
   return (
-    <div className="ui ui-app" data-direction={prefs.direction} data-mode={mode}
+    <div className="ui ui-app" data-mode={mode}
       data-text={prefs.largeText ? 'large' : undefined} data-contrast={prefs.highContrast ? 'high' : undefined}
       data-motion={prefs.reducedMotion || systemReduced ? 'reduced' : undefined} data-bandwidth={prefs.lowBandwidth ? 'low' : undefined}>
       {children}

@@ -1,13 +1,6 @@
-import { Suspense } from 'react';
-import type { Metadata } from 'next';
-import PreviewStudio from '@/components/preview/PreviewStudio';
+import { redirect } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Design directions — preview' };
-
-export default function PreviewPage() {
-  return (
-    <Suspense>
-      <PreviewStudio />
-    </Suspense>
-  );
+/** The design-direction studio was retired once one design was chosen. */
+export default function Page() {
+  redirect('/');
 }

@@ -98,12 +98,11 @@ export default function SettingsPage() {
       <div className="tout">
         <div className="set-row">
           <div>
-            <div style={{ fontWeight: 500 }}>Family Legacy Plan</div>
+            <div style={{ fontWeight: 500 }}>Free plan</div>
             <div style={{ fontSize: 11, color: 'var(--ink3)' }}>
-              $60/year · renews 12 Jan 2027 · unlimited members
+              Paid plans (Family ₹1,999/yr, Heritage ₹4,999/yr, indicative) are coming soon
             </div>
           </div>
-          <div className="dbadge">ACTIVE</div>
         </div>
         <div className="set-row">
           <div>Yearly album auto-generation</div>

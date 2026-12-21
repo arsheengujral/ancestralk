@@ -14,7 +14,7 @@ interface Media {
 
 /**
  * Digital Book Studio — a living book composed from the family's chapters and
- * media, flipped through page by page, then orderable in print. Ported from the
+ * media, flipped through page by page, then shared online. Ported from the
  * prototype's bkPages(). The chapter text is pulled from the in-flow chapter
  * when present. Phase 1 renders the prototype's eight-page layout; in later
  * phases pages compose from all profiles and read the chosen album design.
@@ -27,7 +27,7 @@ export default function BookPage() {
   const [media, setMedia] = useState<Media[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const name = state.name || 'Margaret Ellis';
+  const name = state.name || 'Kamala Devi Sharma';
   const fam = name.split(' ').slice(-1)[0];
   const chap =
     state.chapter?.bodyParagraphs[0] ??
@@ -91,7 +91,7 @@ export default function BookPage() {
         {chap.slice(0, 420)}{chap.length > 420 ? '…' : ''}
       </div>
       <div style={{ fontSize: 10, color: 'var(--g3)', marginTop: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
-        <i className="ti ti-qrcode" /> In print: scan to hear {name.split(' ')[0]}&apos;s voice
+        <i className="ti ti-player-play" /> Online: tap to hear {name.split(' ')[0]}&apos;s voice
       </div>
     </div>,
     // Photographs
@@ -106,9 +106,9 @@ export default function BookPage() {
           ))
         ) : (
           <>
-            <div style={{ aspectRatio: '1', borderRadius: 6, background: 'var(--paper2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>🌿</div>
-            <div style={{ aspectRatio: '1', borderRadius: 6, background: '#E8D5B0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>🏡</div>
-            <div style={{ aspectRatio: '1', borderRadius: 6, background: '#E0CEAD', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>👨‍👩‍👧‍👦</div>
+            <div style={{ aspectRatio: '1', borderRadius: 6, background: 'var(--paper2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
+            <div style={{ aspectRatio: '1', borderRadius: 6, background: 'var(--paper2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
+            <div style={{ aspectRatio: '1', borderRadius: 6, background: 'var(--paper2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} />
             <div
               style={{ aspectRatio: '1', borderRadius: 6, border: '2px dashed var(--paper3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink4)', fontSize: 11, cursor: 'pointer' }}
               onClick={() => fileRef.current?.click()}
@@ -136,7 +136,7 @@ export default function BookPage() {
         )}
       </div>
       <div style={{ fontSize: 10, color: 'var(--g3)', display: 'flex', alignItems: 'center', gap: 6 }}>
-        <i className="ti ti-qrcode" /> In the printed book, this page carries a QR code — scan to watch
+        <i className="ti ti-player-play" /> In the online book, this video plays right here; the PDF links to it
       </div>
     </div>,
     // Letters to the future
@@ -178,15 +178,15 @@ export default function BookPage() {
         Digital Book Studio
       </div>
       <div className="dsub" style={{ marginBottom: 16 }}>
-        Your photos, videos, and chapters — composed into a living book. Flip through, add media, then
-        order in print.
+        Your photos, videos, and chapters — composed into a living book. Flip through, add media, and
+        share it privately or download a PDF.
       </div>
 
       <div className="ibox">
         <i className="ti ti-upload" />{' '}
         <span>
-          <b>Add media to the book:</b> photos (JPG/PNG, min 1200px for print) and short videos (MP4,
-          up to 2 min — they appear in the digital book as playable, and as QR codes in print).
+          <b>Add media to the book:</b> photos (JPG/PNG) and short videos (MP4,
+          up to 2 min — they play inside the online book).
         </span>
       </div>
       <div style={{ display: 'flex', gap: 8, marginBottom: 18 }}>
@@ -199,7 +199,7 @@ export default function BookPage() {
       </div>
       <input ref={fileRef} type="file" accept="image/*,video/*" multiple onChange={(e) => addMedia(e.target.files)} />
 
-      <div style={{ background: 'var(--dk)', borderRadius: 'var(--rl)', padding: '26px 18px', marginBottom: 14 }}>
+      <div style={{ background: 'var(--paper2)', borderRadius: 'var(--rl)', padding: '26px 18px', marginBottom: 14 }}>
         <div
           style={{ background: 'var(--paper)', borderRadius: 8, minHeight: 380, padding: '28px 24px', boxShadow: '0 8px 40px rgba(0,0,0,.4)', position: 'relative', display: 'flex', flexDirection: 'column' }}
         >
@@ -219,17 +219,17 @@ export default function BookPage() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 16 }}>
           <button
             className="bb"
-            style={{ background: 'rgba(255,255,255,.08)', borderColor: 'rgba(255,255,255,.15)', color: 'rgba(255,255,255,.7)' }}
+            style={{ background: 'var(--w)', borderColor: 'var(--paper3)', color: 'var(--ink2)' }}
             onClick={() => go(-1)}
           >
             ← Previous
           </button>
-          <div style={{ fontSize: 11, color: 'rgba(255,255,255,.4)' }}>
+          <div style={{ fontSize: 11, color: 'var(--ink3)' }}>
             Page {page + 1} of {pages.length}
           </div>
           <button
             className="bb"
-            style={{ background: 'rgba(255,255,255,.08)', borderColor: 'rgba(255,255,255,.15)', color: 'rgba(255,255,255,.7)' }}
+            style={{ background: 'var(--w)', borderColor: 'var(--paper3)', color: 'var(--ink2)' }}
             onClick={() => go(1)}
           >
             Next →
@@ -237,25 +237,6 @@ export default function BookPage() {
         </div>
       </div>
 
-      <div className="bkp">
-        <div className="bkc">
-          <div className="bkt">FAMILY</div>
-          <div style={{ fontSize: 13, color: 'rgba(255,255,255,.6)', margin: '5px 0' }}>✦</div>
-          <div className="bkt" style={{ fontSize: 8 }}>2026</div>
-        </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 2 }}>Order this book in print</div>
-          <div style={{ fontSize: 11, color: 'var(--ink3)', lineHeight: 1.55, marginBottom: 9, fontWeight: 300 }}>
-            Exactly what you see here — hardcover, premium paper, QR codes that play voices and videos.
-            Ships worldwide.
-          </div>
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <button className="ibtn">Hardcover ₹2,800</button>
-            <button className="bb" style={{ padding: '8px 12px', fontSize: 11 }}>Softcover ₹1,500</button>
-            <button className="bb" style={{ padding: '8px 12px', fontSize: 11 }}>PDF free</button>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

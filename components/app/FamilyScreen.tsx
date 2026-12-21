@@ -9,8 +9,6 @@ import TreeView, { type TreeStyle } from '@/components/family/TreeView';
 import ConnectFrame, { type ConnectApi } from '@/components/app/ConnectFrame';
 import { relate, type TermLocale } from '@/lib/kinship';
 import { SAMPLE_GRAPH, SAMPLE_PEOPLE, displayName } from '@/lib/sampleFamily';
-import { getDirection } from '@/lib/design/directions';
-import { useUiPrefs } from '@/lib/design/prefs';
 
 type Tab = 'tree' | 'directory' | 'relate';
 const LOCALES: { id: TermLocale; label: string }[] = [
@@ -28,10 +26,9 @@ function Family({ me }: ConnectApi) {
   const params = useSearchParams();
   const router = useRouter();
   const tab = (['tree', 'directory', 'relate'].includes(params.get('tab') ?? '') ? params.get('tab') : 'tree') as Tab;
-  const { prefs } = useUiPrefs();
   const [style, setStyle] = useState<TreeStyle | null>(null);
   const [locale, setLocale] = useState<TermLocale>('hi');
-  const treeStyle = style ?? getDirection(prefs.direction).treeStyle;
+  const treeStyle: TreeStyle = style ?? 'generations';
   const setTab = (t: Tab) => router.replace(`/family?tab=${t}`, { scroll: false });
 
   return (

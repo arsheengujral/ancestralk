@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Icon from '@/components/ui/Icon';
 import Portrait from '@/components/ui/Portrait';
-import Scene from '@/components/ui/Scene';
+import Scene, { hasScenePhoto } from '@/components/ui/Scene';
 import {
   REACTIONS, reactionSummary, threadComments, relativeTime,
   type FeedPost, type ReactionKind,
@@ -72,6 +72,10 @@ export default function PostCard({
   const [editing, setEditing] = useState(false);
   const [editText, setEditText] = useState(post.body);
   const [showTranslation, setShowTranslation] = useState(false);
+  const [open, setOpen] = useState(false);
+  const threads = threadComments(post.comments);
+  const visibleThreads = open ? threads : threads.slice(-1);
+  const photoScenes = (post.scenes ?? []).filter(hasScenePhoto);
   const mine = post.reactions[viewerId];
   const summary = reactionSummary(post);
   const total = Object.keys(post.reactions).length;
@@ -171,13 +175,13 @@ export default function PostCard({
         </div>
       )}
 
-      {(post.scenes?.length || post.photos?.length) ? (
-        <div className={`cx-media cx-media-${Math.min((post.scenes?.length ?? 0) + (post.photos?.length ?? 0), 3)}`}>
+      {(photoScenes.length || post.photos?.length) ? (
+        <div className={`cx-media cx-media-${Math.min(photoScenes.length + (post.photos?.length ?? 0), 3)}`}>
           {post.photos?.map((src, i) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={`p${i}`} src={src} alt={`Photo ${i + 1} shared by ${author?.name ?? 'a family member'}`} />
           ))}
-          {post.scenes?.map((s) => <Scene key={s} kind={s} rounded={false} />)}
+          {photoScenes.map((s) => <Scene key={s} kind={s} rounded={false} />)}
         </div>
       ) : null}
 
@@ -230,9 +234,10 @@ export default function PostCard({
             </div>
           )}
         </div>
-        <label className="ui-btn ui-btn-quiet" htmlFor={`c-${post.id}`} style={{ cursor: actions.onComment ? 'pointer' : 'default' }}>
+        <button className="ui-btn ui-btn-quiet" disabled={!actions.onComment} aria-expanded={open}
+          onClick={() => { setOpen(true); setTimeout(() => document.getElementById(`c-${post.id}`)?.focus(), 0); }}>
           <Icon name="comment" /> Comment
-        </label>
+        </button>
         {actions.onToggleSave && (
           <button className={`ui-btn ui-btn-quiet${saved ? ' cx-on' : ''}`} onClick={actions.onToggleSave} aria-pressed={!!saved}>
             <Icon name="bookmark" /> {saved ? 'Saved' : 'Save'}
@@ -240,11 +245,14 @@ export default function PostCard({
         )}
       </div>
 
+      {!open && post.comments.length > 1 && (
+        <button className="cx-more" onClick={() => setOpen(true)}>View all {post.comments.length} comments</button>
+      )}
       {post.comments.length > 0 && (
         <ul className="cx-comments">
-          {threadComments(post.comments).map(({ comment, replies }) => (
+          {visibleThreads.map(({ comment, replies }) => (
             <li key={comment.id}>
-              <Comment c={comment} people={people} now={now} onReply={actions.onComment ? () => setReplyTo(comment.id) : undefined} />
+              <Comment c={comment} people={people} now={now} onReply={actions.onComment ? () => { setReplyTo(comment.id); setOpen(true); } : undefined} />
               {replies.length > 0 && (
                 <ul className="cx-replies">
                   {replies.map((r) => <li key={r.id}><Comment c={r} people={people} now={now} /></li>)}
@@ -255,7 +263,7 @@ export default function PostCard({
         </ul>
       )}
 
-      {actions.onComment && (
+      {actions.onComment && open && (
         <form className="cx-comment-form" onSubmit={submitComment}>
           <PersonAvatar person={people[viewerId]} size={32} />
           <div style={{ flex: 1 }}>

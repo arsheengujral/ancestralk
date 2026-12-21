@@ -16,7 +16,7 @@ const STEPS = [
   { icon: 'ti-microphone', title: 'Speak a story', body: 'Every question can be answered by voice — in any of 17 languages. We keep their exact words, forever.', href: '/begin', cta: 'Record a story' },
   { icon: 'ti-git-fork', title: 'Grow your family tree', body: 'Each branch holds a full chapter, photos, and a life timeline. Tap a “+” to add anyone.', href: '/archive', cta: 'See the tree' },
   { icon: 'ti-photos', title: 'Gather photos & videos', body: 'Upload or scan old printed photos — they’re organised by person and decade automatically.', href: '/album', cta: 'Open the album' },
-  { icon: 'ti-book-2', title: 'Compose your book', body: 'Flip through a living book of chapters and media, then order it in print with QR codes that play voices.', href: '/book', cta: 'Open the Book Studio' },
+  { icon: 'ti-book-2', title: 'Compose your book', body: 'Flip through a living book of chapters and media, then share it privately with playable voices and videos.', href: '/book', cta: 'Open the Book Studio' },
   { icon: 'ti-clock', title: 'Write to the future', body: 'Seal a letter until a grandchild’s 18th birthday. Delivered, decades from now.', href: '/future', cta: 'Write a letter' },
   { icon: 'ti-map-2', title: 'Map your journeys', body: 'Birthplaces, homes, and migration routes — watch your family spread across the world.', href: '/map', cta: 'Open the map' },
   { icon: 'ti-heart-handshake', title: 'Keep your values', body: 'Principles, traditions, recipes, and elder wisdom — the soul of the family, in one place.', href: '/values', cta: 'Open Values' },

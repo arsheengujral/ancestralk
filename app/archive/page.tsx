@@ -61,7 +61,7 @@ export default function ArchivePage() {
   const [featured, setFeatured] = useState<{ name: string; ini: string; photo?: string } | null>(null);
   const [loadedFromDb, setLoadedFromDb] = useState(false);
 
-  const name = featured?.name || state.name || 'Margaret Ellis';
+  const name = featured?.name || state.name || 'Kamala Devi Sharma';
   const displayIni = featured?.ini || ini;
   const displayPhoto = featured?.photo || state.photo || undefined;
   const hasChapter = loadedFromDb || Boolean(state.chapter);
@@ -87,7 +87,7 @@ export default function ArchivePage() {
     },
     {
       ini: 'RT',
-      name: 'Robert (invited)',
+      name: 'Rohan (invited)',
       meta: 'Reminder scheduled for his birthday',
       status: 'Pending',
       bg: '#D4EDDA',
@@ -218,7 +218,7 @@ export default function ArchivePage() {
           {[
             ['ti-device-tv', 'Video album', 'Auto-compiled · shareable'],
             ['ti-photo-album', 'Digital book PDF', 'Included free'],
-            ['ti-book', 'Printed album', 'QR codes play voices'],
+            ['ti-share', 'Private family link', 'Revocable any time'],
           ].map(([icon, l, s]) => (
             <div className="yri" key={l}>
               <div className="yri-i">

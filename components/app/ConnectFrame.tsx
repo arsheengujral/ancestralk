@@ -5,9 +5,10 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from '@/components/ui/Icon';
 import AppShell, { type NavKey } from '@/components/shell/AppShell';
 import UiRoot from '@/components/app/UiRoot';
+import DemoBar from '@/components/app/DemoBar';
 import { BRAND } from '@/lib/brand';
-import { enterDemo, exitDemo, isDemo, resetDemo } from '@/lib/demo';
-import { resetSocialDemo, useSocialDemo } from '@/lib/social/demoClient';
+import { enterDemo, isDemo } from '@/lib/demo';
+import { useSocialDemo } from '@/lib/social/demoClient';
 import { unreadCount, type SocialState } from '@/lib/social/store';
 import { SAMPLE_FAMILY_NAME, SAMPLE_ME, SAMPLE_PEOPLE, type SamplePerson } from '@/lib/sampleFamily';
 
@@ -37,29 +38,10 @@ export default function ConnectFrame({ active, children }: { active: NavKey; chi
 function DemoFrame({ active, children }: { active: NavKey; children: (api: ConnectApi) => React.ReactNode }) {
   const { state, run } = useSocialDemo();
   const people = useMemo(() => Object.fromEntries(SAMPLE_PEOPLE.map((p) => [p.id, p])), []);
-  const [confirmReset, setConfirmReset] = useState(false);
   if (!state) return <div className="sh-loading" aria-busy="true" />;
-  const banner = (
-    <div className="app-demo" role="region" aria-label="Demo mode">
-      <span className="ui-badge-sim">Demo</span>
-      <span>Fictional Sharma family · changes are saved only in this browser</span>
-      <span className="app-demo-actions">
-        {confirmReset ? (
-          <>
-            <span>Reset all demo changes?</span>
-            <button className="ui-btn ui-btn-quiet ui-btn-sm" onClick={() => { resetSocialDemo(); resetDemo(); setConfirmReset(false); }}>Yes, reset</button>
-            <button className="ui-btn ui-btn-quiet ui-btn-sm" onClick={() => setConfirmReset(false)}>Cancel</button>
-          </>
-        ) : (
-          <button className="ui-btn ui-btn-quiet ui-btn-sm" onClick={() => setConfirmReset(true)}>Reset demo</button>
-        )}
-        <button className="ui-btn ui-btn-quiet ui-btn-sm" onClick={() => { exitDemo(); window.location.href = '/'; }}>Exit demo</button>
-      </span>
-    </div>
-  );
   return (
     <>
-      {banner}
+      <DemoBar />
       <AppShell active={active} familyName={SAMPLE_FAMILY_NAME} unread={unreadCount(state, SAMPLE_ME)}>
         {children({ state, run, me: SAMPLE_ME, people })}
       </AppShell>

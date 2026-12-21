@@ -59,6 +59,7 @@ await check('react and comment on the post', async () => {
   await post().getByRole('button', { name: 'React' }).click();
   await post().getByRole('button', { name: 'So proud' }).click();
   await expectVisible(post().getByRole('button', { name: /So proud/ }), 'reaction not applied');
+  await post().getByRole('button', { name: 'Comment', exact: true }).click();
   await post().getByPlaceholder('Write something kind…').fill('E2E comment');
   await post().getByRole('button', { name: 'Post comment' }).click();
   await expectVisible(post().getByText('E2E comment'), 'comment missing');
@@ -168,13 +169,26 @@ await check('global search finds a voice-note transcript', async () => {
   await expectVisible(page.locator('.app-person', { hasText: 'Aam ka achaar' }), 'achaar post not found');
 });
 
-await check('design preference persists (Utsav)', async () => {
+await check('display preference persists (larger text)', async () => {
   await go('/me');
-  await page.getByRole('radio', { name: /Utsav/ }).click();
+  await page.getByLabel(/Larger text/).check();
   await page.reload({ waitUntil: 'load' });
-  const dir = await page.locator('.ui-app').getAttribute('data-direction');
-  if (dir !== 'utsav') throw new Error(`direction is ${dir}`);
-  await page.getByRole('radio', { name: /Aangan/ }).click();
+  const t = await page.locator('.ui-app').first().getAttribute('data-text');
+  if (t !== 'large') throw new Error(`data-text is ${t}`);
+  await page.getByLabel(/Larger text/).uncheck();
+});
+
+await check('older pages use the shared app shell with no print or Western sample content', async () => {
+  const before = pageErrors.length;
+  for (const r of ['/begin', '/album', '/book', '/future', '/settings', '/business', '/values', '/ask', '/collaborate', '/archive']) {
+    await go(r);
+    await expectVisible(page.locator('aside.sh-rail, nav.sh-bar'), `${r}: app shell missing`);
+    const text = await page.locator('body').innerText();
+    for (const bad of ['Ellis', 'Hardcover', 'hardcover', 'Ships worldwide', 'in print', '$60']) {
+      if (text.includes(bad)) throw new Error(`${r} still shows “${bad}”`);
+    }
+  }
+  if (pageErrors.length > before) throw new Error(pageErrors.slice(before).join(' | '));
 });
 
 await check('reset demo removes demo changes', async () => {
@@ -205,12 +219,14 @@ await check('exit demo returns to the gate', async () => {
   await expectVisible(page.getByRole('heading', { name: 'Family Connect is in early access' }), 'still in demo after exit');
 });
 
-await check('design preview renders every screen without page errors', async () => {
+await check('public homepage: tagline, honest pricing, no page errors', async () => {
   const before = pageErrors.length;
-  for (const d of ['aangan', 'utsav', 'noor']) for (const s of ['home', 'feed', 'profile', 'tree', 'book']) {
-    await go(`/preview?d=${d}&s=${s}`);
-    await page.waitForTimeout(150);
-  }
+  await go('/');
+  await expectVisible(page.getByRole('heading', { name: 'No one in your family should ever be forgotten.' }), 'tagline missing');
+  await expectVisible(page.getByText('₹1,999'), 'Family plan price missing');
+  await expectVisible(page.getByText(/indicative/), 'indicative price note missing');
+  await go('/preview');
+  await page.waitForURL(BASE + '/');
   if (pageErrors.length > before) throw new Error(pageErrors.slice(before).join(' | '));
 });
 

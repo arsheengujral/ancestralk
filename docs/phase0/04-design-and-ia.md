@@ -1,4 +1,4 @@
-# 04 · UX audit, three design directions and information architecture
+# 04 · UX audit, design system and information architecture
 
 ## UX audit of the previous interface
 
@@ -12,24 +12,30 @@
 | Nostalgic copy | Feels sad | Present-tense, warm copy ("Celebrate Kamala", "Dreams still to come") |
 | Hard-coded colours | Themes drift | Every colour is a token (`--bg`, `--fg`, `--primary`, `--accent`, `--tint`, …) |
 
-## The three directions (working previews at `/preview`)
+## Chosen design: "Signature" (photo-led premium)
 
-All three use the **same real components** (feed, composer, post card, profile, tree, book reader) with the fictional Sharma family, so the comparison is about look and feel, not different features. Switch direction, screen, light/dark and large text from the toolbar.
+The three earlier directions (Aangan, Utsav, Noor) were rejected by the owner: cartoon avatars, wrong colours and fonts, a template look and too much clutter. They have been removed, and `/preview` now redirects to the homepage.
 
-| | **Aangan** — courtyard | **Utsav** — celebration | **Noor** — light |
-|---|---|---|---|
-| Feel | Warm editorial lifestyle magazine | Joyful, contemporary, festive | Cinematic, calm, gallery-like |
-| Palette | Ivory, forest green, coral, sage | Lilac, plum, marigold | Deep teal-night, warm light, saffron (dark-first) |
-| Type | Fraunces + DM Sans | Bricolage Grotesque + Manrope | Instrument Serif + Instrument Sans |
-| Tree | Botanical (grows from roots) | Radial horseshoe | Generations with decade labels |
-| Best for | Broadest appeal incl. elders; premium gifting | Younger families, celebrations | Evening use, photo-rich families |
-| Risk | Needs great photography to avoid feeling quiet | Can feel playful for sombre moments | Dark-first is harder for some older eyes (light mode provided) |
+The replacement, chosen by the owner, is applied to the whole product:
 
-**Recommendation:** Aangan as the default (it carries the warmth and trust gifting needs and is easiest for older users), with Utsav's celebration accents for Celebrate Someone and occasion pages. The default is configurable (`NEXT_PUBLIC_BRAND_DIRECTION`) and every user can switch in Profile → Look and feel. **This is your decision** — all three keep working until you choose.
+- **Look:** white surfaces, warm near-black text, one terracotta accent (`#B4472D`, AA contrast on white), Inter Tight for headings and Inter for body text, generous whitespace, rounded photographs.
+- **People:** real photographs when supplied, otherwise initials on a soft neutral disc. There are no illustrated or cartoon faces.
+- **Photographs:** a post or cover with no photograph shows no image box at all, rather than an empty placeholder. On the homepage, close-up views of the real product stand in until photographs are added.
+- **One shell everywhere:** every app page, including the older pages (life stories, vault, book studio, letters, settings, business, values, ask, invite), uses the same app shell: five main destinations, with the other spaces folded under "More spaces". The public pages (`/`, `/auth`, `/learn`) use the public site header.
+- **Declutter:** each post shows its latest comment, with "View all N comments" for the rest. The comment box appears only after the reader taps Comment.
+- **Tokens:** `app/ui.css` holds the semantic tokens. The legacy token names in `app/globals.css` are mapped onto the same palette. Heritage is the default; Emerald, Royal and Rose are accent swaps, and Midnight is dark.
 
-Photography note: the previews use original illustrations as stand-ins. Before launch we need licensed or commissioned photography of real Indian families (multi-generational, regional diversity, everyday joy rather than weddings only).
+### Adding photographs
 
-Heritage / Emerald / Royal / Rose / Midnight: the legacy `data-theme` themes still work on the old pages. In the new system they map naturally onto the directions (Emerald ≈ Aangan, Royal/Rose ≈ Utsav variants, Midnight ≈ Noor); Heritage's brown/gold is retired as a default but can return as an optional accent theme if you want it.
+Put files in `public/photos/` and run `npm run photos`:
+
+| Folder | File names | Used for |
+|---|---|---|
+| `site/` | `hero`, `together`, `celebrate`, `voices`, `roots` | Homepage sections (briefs in `lib/photos.ts`) |
+| `people/` | sample person id, e.g. `kamala.jpg` | Portraits in the demo family |
+| `scenes/` | scene kind, e.g. `kitchen.jpg`, `kite.jpg` | Post photos, profile covers, book pages |
+
+Formats: jpg, jpeg, webp or png. You must hold the rights to every photograph, plus permission from anyone recognisable in it. Generated images could not be supplied in this build: the image tool returned only 200×133 thumbnails, and its full-size export failed because the account had no credits.
 
 ## Information architecture
 

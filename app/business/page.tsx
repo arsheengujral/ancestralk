@@ -30,18 +30,18 @@ interface BusinessData {
 
 const KEY = 'ank-business';
 const SEED: BusinessData = {
-  name: 'Ellis & Sons',
-  founder: 'Margaret Ellis',
-  foundedYear: '1974',
-  founderStory: 'She opened the shop with one oven and a borrowed counter, and never advertised — the bread spoke for itself.',
+  name: 'Sharma Sweets',
+  founder: 'Hari Prasad Sharma',
+  foundedYear: '1968',
+  founderStory: 'He opened the shop in Lucknow with one kadhai and a borrowed counter, and never advertised — the jalebis spoke for themselves.',
   timeline: [
-    { year: '1974', title: 'The shop opens', note: 'One oven, one recipe.' },
+    { year: '1968', title: 'The shop opens', note: 'One kadhai, one recipe.' },
     { year: '1989', title: 'Second branch', note: 'The town outgrew the first.' },
     { year: '2003', title: 'Passed to the next generation', note: 'The children took the keys.' },
   ],
   values: ['Quality over speed', 'Treat staff as family', 'Never owe what you cannot repay'],
   decisions: [
-    { title: 'Refused to franchise in 1995', thinking: 'Growth would have cost the quality the name was built on.', by: 'Margaret Ellis' },
+    { title: 'Refused to franchise in 1995', thinking: 'Growth would have cost the quality the name was built on.', by: 'Hari Prasad Sharma' },
   ],
   lessons: ['Keep the recipes, but let each generation add one of their own.'],
 };

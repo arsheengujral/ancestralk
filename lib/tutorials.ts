@@ -96,11 +96,11 @@ export const TUTORIALS: Tutorial[] = [
   {
     id: 'printed-book',
     title: 'Order your printed book',
-    description: 'Flip through the digital book, then order it in print.',
+    description: 'Flip through the digital book, then share it privately.',
     href: '/book',
     icon: 'ti-book-2',
     src: '/tutorials/printed-book.mp4',
-    steps: ['Open the Book Studio', 'Add photos and videos', 'Flip through the pages', 'Order hardcover, softcover, or PDF'],
+    steps: ['Open the Book Studio', 'Add photos and videos', 'Flip through the pages', 'Share a private link or download a PDF'],
     forRoutes: ['/book'],
   },
   {

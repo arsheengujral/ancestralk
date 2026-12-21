@@ -1,11 +1,9 @@
 'use client';
 
 import { useCallback, useSyncExternalStore } from 'react';
-import { BRAND, type DirectionId } from '@/lib/brand';
 
 /** Per-device display preferences (spec §3, §27). Stored locally, never sent anywhere. */
 export interface UiPrefs {
-  direction: DirectionId;
   mode: 'light' | 'dark' | 'auto';
   largeText: boolean;
   highContrast: boolean;
@@ -16,7 +14,6 @@ export interface UiPrefs {
 const KEY = 'ank-ui-prefs';
 const EVT = 'ank-ui-prefs-change';
 export const DEFAULT_PREFS: UiPrefs = {
-  direction: (['aangan', 'utsav', 'noor'] as const).includes(BRAND.defaultDirection as DirectionId) ? (BRAND.defaultDirection as DirectionId) : 'aangan',
   mode: 'auto', largeText: false, highContrast: false, reducedMotion: false, lowBandwidth: false,
 };
 

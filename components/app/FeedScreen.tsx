@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import Icon from '@/components/ui/Icon';
 import Portrait from '@/components/ui/Portrait';
-import Scene from '@/components/ui/Scene';
+import Scene, { hasScenePhoto } from '@/components/ui/Scene';
 import PostCard from '@/components/connect/PostCard';
 import Composer from '@/components/connect/Composer';
 import ConnectFrame, { type ConnectApi } from '@/components/app/ConnectFrame';
@@ -89,7 +89,7 @@ function Feed({ state, run, me, people }: ConnectApi) {
       </div>
       <aside className="pv-feed-side ui-stack">
         <section className="ui-card pv-side-card pv-otd">
-          <div className="pv-otd-art"><Scene kind={ON_THIS_DAY.scene} rounded={false} /></div>
+          {hasScenePhoto(ON_THIS_DAY.scene) && <div className="pv-otd-art"><Scene kind={ON_THIS_DAY.scene} rounded={false} /></div>}
           <div style={{ padding: 16 }}><div className="ui-eyebrow">On this day · {ON_THIS_DAY.year}</div><p style={{ marginTop: 6 }}>{ON_THIS_DAY.text}</p></div>
         </section>
         <section className="ui-card pv-side-card" style={{ padding: 16 }}>

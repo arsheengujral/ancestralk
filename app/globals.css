@@ -3,52 +3,46 @@
 @tailwind utilities;
 
 /*
- * Design tokens ported verbatim from ancestralk_final.html (the visual spec).
- * Heritage is the default (:root). Four alternate themes apply via [data-theme].
- * These five themes are the brand's theme system — preserve them everywhere.
+ * Legacy token names, remapped to the Signature palette (see app/ui.css):
+ * white surfaces, warm near-black ink, one terracotta accent. The alternate
+ * themes are kept as contemporary accent swaps — no brown or gold.
  */
 :root {
-  --g: #B8935A;   /* gold accent           */
-  --g2: #E8D5B0;  /* gold light            */
-  --g3: #8A6B34;  /* gold dark             */
-  --g5: #FAF4EA;  /* gold wash / tint bg   */
-  --ink: #141009;
-  --ink2: #2E2518;
-  --ink3: #6B5E4E;
-  --ink4: #A8998A;
-  --paper: #FDFAF5;
-  --paper2: #F5EFE3;
-  --paper3: #EDE3D3;
+  --g: #B4472D;   /* accent                */
+  --g2: #F1D6CC;  /* accent light          */
+  --g3: #963A24;  /* accent dark (text)    */
+  --g5: #F8ECE7;  /* accent wash / tint bg */
+  --ink: #16130F;
+  --ink2: #2B2621;
+  --ink3: #57514A;
+  --ink4: #6E675F;
+  --paper: #FFFFFF;
+  --paper2: #F6F4F1;
+  --paper3: #ECE8E3;
   --w: #FFF;      /* surface (cards)       */
-  --dk: #141009;  /* deep / inverted bars  */
+  --dk: #16130F;  /* deep / inverted bars  */
   --r: 10px;
-  --rl: 18px;
-  --sh: 0 2px 20px rgba(20, 16, 9, 0.06);
-  --sh2: 0 8px 40px rgba(20, 16, 9, 0.12);
+  --rl: 20px;
+  --sh: 0 1px 2px rgba(22, 19, 15, 0.05), 0 4px 16px rgba(22, 19, 15, 0.05);
+  --sh2: 0 2px 6px rgba(22, 19, 15, 0.06), 0 16px 40px rgba(22, 19, 15, 0.10);
 }
 
 [data-theme='emerald'] {
-  --g: #3E7C5B; --g2: #CDE5D6; --g3: #27543C; --g5: #EEF7F1;
-  --paper: #F8FBF9; --paper2: #EDF4EF; --paper3: #DCE9E0;
-  --ink: #101813; --ink2: #243029; --ink3: #5C6B62; --ink4: #9AA89F; --dk: #101813;
+  --g: #2F6F55; --g2: #CFE4D9; --g3: #245843; --g5: #EDF5F1;
 }
 
 [data-theme='royal'] {
-  --g: #4E5FAB; --g2: #D5DAF1; --g3: #36417E; --g5: #F0F2FB;
-  --paper: #F9FAFD; --paper2: #EEF0F8; --paper3: #DEE2F0;
-  --ink: #10121C; --ink2: #252938; --ink3: #5E6377; --ink4: #9CA1B3; --dk: #10121C;
+  --g: #4B55B5; --g2: #D7DAF3; --g3: #3A4390; --g5: #F0F1FB;
 }
 
 [data-theme='rose'] {
-  --g: #B05E72; --g2: #EFD3DA; --g3: #833F50; --g5: #FAF0F3;
-  --paper: #FDF9FA; --paper2: #F6ECEF; --paper3: #ECDCE1;
-  --ink: #1A1013; --ink2: #322227; --ink3: #71595F; --ink4: #AB969C; --dk: #1A1013;
+  --g: #B0435E; --g2: #F2D3DB; --g3: #8E3449; --g5: #FBEFF2;
 }
 
 [data-theme='midnight'] {
-  --paper: #14110C; --paper2: #1E1A13; --paper3: #332C22; --w: #1E1A14;
-  --ink: #F1EDE5; --ink2: #D9D2C6; --ink3: #A89E8E; --ink4: #6F675B;
-  --g: #C9A56A; --g2: #4A3D28; --g3: #E0C089; --g5: #262017; --dk: #0A0805;
+  --paper: #121110; --paper2: #1B1A18; --paper3: #2C2A27; --w: #1B1A18;
+  --ink: #F4F1EC; --ink2: #DEDAD3; --ink3: #B3ADA5; --ink4: #8F887F;
+  --g: #F08A6C; --g2: #4A2A20; --g3: #F6A38A; --g5: #2A1E19; --dk: #0A0908;
   --sh: 0 2px 20px rgba(0, 0, 0, 0.3);
   --sh2: 0 8px 40px rgba(0, 0, 0, 0.5);
 }

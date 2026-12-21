@@ -28,11 +28,11 @@ interface Cell {
 // forbids the word "AI" anywhere in the UI — the intelligence is invisible. We
 // keep the gold auto-tag badge and simply word it without "AI".
 const SEED_CELLS: Cell[] = [
-  { emoji: '🌿', label: 'Garden · 1970s', bg: '#E8D5B0', tagged: true },
-  { emoji: '🏡', label: 'Home · 1980s', bg: '#D4C4A0', tagged: true },
-  { emoji: '👨‍👩‍👧‍👦', label: 'Family · 1990s', bg: '#E0CEAD' },
-  { emoji: '🎂', label: 'Birthday · 2000s', bg: '#CEBF9A' },
-  { emoji: '📸', label: 'Recent · 2020s', bg: '#D8C9A6' },
+  { emoji: '🌿', label: 'Garden · 1970s', bg: 'var(--paper2)', tagged: true },
+  { emoji: '🏡', label: 'Home · 1980s', bg: 'var(--paper2)', tagged: true },
+  { emoji: '👨‍👩‍👧‍👦', label: 'Family · 1990s', bg: 'var(--paper2)' },
+  { emoji: '🎂', label: 'Birthday · 2000s', bg: 'var(--paper2)' },
+  { emoji: '📸', label: 'Recent · 2020s', bg: 'var(--paper2)' },
 ];
 
 export default function AlbumPage() {
@@ -158,7 +158,7 @@ export default function AlbumPage() {
             {cells.map((c, i) => (
               <div className="acell" key={i} style={{ background: c.bg }}>
                 {c.src && <img src={c.src} alt="" />}
-                {!c.src && c.emoji}
+                
                 {c.label && <div className="acell-l">{c.label}</div>}
                 {c.tagging && <div className="aibadge">Reading…</div>}
                 {c.tagged && <div className="aibadge">Tagged</div>}
@@ -204,9 +204,9 @@ export default function AlbumPage() {
             </div>
           </div>
           <div className="ag">
-            <div className="acell" style={{ background: '#E8D5B0' }}>🌿</div>
-            <div className="acell" style={{ background: '#E0CEAD' }}>👨‍👩‍👧‍👦</div>
-            <div className="acell" style={{ background: '#CEBF9A' }}>🎂</div>
+            <div className="acell" />
+            <div className="acell" />
+            <div className="acell" />
           </div>
         </div>
       )}
@@ -215,17 +215,17 @@ export default function AlbumPage() {
         <div>
           <div className="slbl">1970s</div>
           <div className="ag">
-            <div className="acell" style={{ background: '#E8D5B0' }}>🌿</div>
+            <div className="acell" />
           </div>
           <div className="slbl">1980s</div>
           <div className="ag">
-            <div className="acell" style={{ background: '#D4C4A0' }}>🏡</div>
+            <div className="acell" />
           </div>
           <div className="slbl">1990s — now</div>
           <div className="ag">
-            <div className="acell" style={{ background: '#E0CEAD' }}>👨‍👩‍👧‍👦</div>
-            <div className="acell" style={{ background: '#CEBF9A' }}>🎂</div>
-            <div className="acell" style={{ background: '#D8C9A6' }}>📸</div>
+            <div className="acell" />
+            <div className="acell" />
+            <div className="acell" />
           </div>
         </div>
       )}
@@ -304,14 +304,9 @@ export default function AlbumPage() {
                 The Family Legacy · 2026
               </div>
               <div style={{ fontSize: 11, color: 'var(--ink3)', lineHeight: 1.6, marginBottom: 10, fontWeight: 300 }}>
-                48 pages · hardcover · QR codes on each page play that person&apos;s voice when scanned ·
-                ships worldwide
+                48 pages · digital book with playable voices and videos · private link or PDF
               </div>
               <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
-                <button className="ibtn">Order hardcover ₹2,800</button>
-                <button className="bb" style={{ padding: '8px 13px', fontSize: 11 }}>
-                  Softcover ₹1,500
-                </button>
                 <button className="bb" style={{ padding: '8px 13px', fontSize: 11 }}>
                   Download PDF free
                 </button>

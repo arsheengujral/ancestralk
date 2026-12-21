@@ -5,7 +5,6 @@ import Icon from '@/components/ui/Icon';
 import Portrait from '@/components/ui/Portrait';
 import ConnectFrame, { type ConnectApi } from '@/components/app/ConnectFrame';
 import { useFeedback } from '@/components/app/Feedback';
-import { DIRECTIONS } from '@/lib/design/directions';
 import { useUiPrefs, type UiPrefs } from '@/lib/design/prefs';
 import { displayName } from '@/lib/sampleFamily';
 import * as A from '@/lib/social/store';
@@ -44,19 +43,7 @@ function Me({ state, run, me, people }: ConnectApi) {
       </section>
 
       <section className="ui-card ui-stack" style={{ padding: 20 }} aria-labelledby="look">
-        <h2 id="look" className="ui-display" style={{ fontSize: '1.5em' }}>Look and feel</h2>
-        <div className="app-grid" role="radiogroup" aria-label="Design">
-          {DIRECTIONS.map((d) => (
-            <button key={d.id} role="radio" aria-checked={prefs.direction === d.id} className="app-tile" onClick={() => set({ direction: d.id })}
-              style={prefs.direction === d.id ? { borderColor: 'var(--primary)', borderWidth: 2 } : undefined}>
-              <span className="ui" data-direction={d.id} data-mode="light" style={{ display: 'flex', gap: 4, minHeight: 0, background: 'transparent' }} aria-hidden="true">
-                {d.swatches.slice(0, 4).map((c) => <span key={c.token} style={{ width: 22, height: 22, borderRadius: 11, background: `var(${c.token})`, border: '1px solid rgba(0,0,0,.12)' }} />)}
-              </span>
-              <strong>{d.name}{prefs.direction === d.id && ' ✓'}</strong>
-              <span className="ui-subtle">{d.oneLiner}</span>
-            </button>
-          ))}
-        </div>
+        <h2 id="look" className="ui-display" style={{ fontSize: '1.5em' }}>Display</h2>
         <label className="app-field" style={{ maxWidth: 280 }}><span>Appearance</span>
           <select className="ui-input" value={prefs.mode} onChange={(e) => set({ mode: e.target.value as UiPrefs['mode'] })}>
             <option value="auto">Automatic</option><option value="light">Light</option><option value="dark">Dark</option>

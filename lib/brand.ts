@@ -10,9 +10,6 @@ export const BRAND = {
   positioning: 'Preserve the past. Celebrate the present. Connect future generations.',
   /** Short descriptor used in nav and meta. */
   descriptor: 'A private home for your family',
-  /** Default design direction until one is approved: see lib/design/directions.ts */
-  defaultDirection: (process.env.NEXT_PUBLIC_BRAND_DIRECTION || 'aangan') as DirectionId,
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || '',
 } as const;
 
-export type DirectionId = 'aangan' | 'utsav' | 'noor';
